@@ -12,6 +12,9 @@
 //   `supabase secrets set ...`):
 //   LOTSTUDIO_URL       e.g. https://lotstudio-ai.onrender.com
 //   LOTSTUDIO_API_KEY   same value you set as INTEGRATION_API_KEY on Render
+//   DEALER_BRAND        (optional) this dealership's brand id — "ev_studio" or
+//                       "mainland_motors". Set it on the EV Studio deploy so every
+//                       photo strips any Mainland Motors plate-holder branding.
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected automatically.
 // ---------------------------------------------------------------------------
 
@@ -40,6 +43,7 @@ Deno.serve(async (req) => {
     target_path?: string;
     preset?: string;
     shot_type?: string;
+    brand?: string;
   };
   try {
     payload = await req.json();
@@ -47,7 +51,7 @@ Deno.serve(async (req) => {
     return json({ error: 'invalid_json' }, 400);
   }
 
-  const { image_url, target_bucket, target_path, preset, shot_type } = payload;
+  const { image_url, target_bucket, target_path, preset, shot_type, brand } = payload;
   if (!image_url || !target_bucket || !target_path) {
     return json({ error: 'missing image_url, target_bucket, or target_path' }, 400);
   }
@@ -66,6 +70,10 @@ Deno.serve(async (req) => {
         image_url,
         preset: preset ?? 'studio_white',
         shot_type: shot_type ?? 'exterior',
+        // Brand tags the photo so LotStudio applies this dealership's plate-holder
+        // policy. Each deploy can set DEALER_BRAND (e.g. "ev_studio") as its default;
+        // an explicit brand in the request overrides it.
+        brand: brand ?? Deno.env.get('DEALER_BRAND') ?? undefined,
       }),
     });
     if (!res.ok) {

@@ -28,6 +28,7 @@ if (!global.__lotstudio_db) {
       rejected INTEGER NOT NULL DEFAULT 0,
       quality TEXT NOT NULL DEFAULT 'medium',
       shot_type TEXT NOT NULL DEFAULT 'exterior',
+      brand TEXT,
       error TEXT,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
@@ -44,6 +45,9 @@ if (!global.__lotstudio_db) {
     }
     if (!cols.some((c) => c.name === 'shot_type')) {
       db.exec("ALTER TABLE jobs ADD COLUMN shot_type TEXT NOT NULL DEFAULT 'exterior'");
+    }
+    if (!cols.some((c) => c.name === 'brand')) {
+      db.exec("ALTER TABLE jobs ADD COLUMN brand TEXT");
     }
   } catch {
     // ignore
@@ -65,17 +69,21 @@ export type Job = {
   rejected: number;
   quality: 'low' | 'medium' | 'high';
   shot_type: 'exterior' | 'interior' | 'detail' | 'interior_white';
+  brand: 'ev_studio' | 'mainland_motors' | null;
   error: string | null;
   created_at: number;
   updated_at: number;
 };
 
-export function createJob(j: Omit<Job, 'created_at' | 'updated_at' | 'status' | 'approved' | 'rejected' | 'mask_path' | 'output_path' | 'thumb_path' | 'audit_path' | 'safety_score' | 'error'>) {
+export function createJob(
+  j: Omit<Job, 'created_at' | 'updated_at' | 'status' | 'approved' | 'rejected' | 'mask_path' | 'output_path' | 'thumb_path' | 'audit_path' | 'safety_score' | 'error' | 'brand'>
+    & { brand?: 'ev_studio' | 'mainland_motors' | null }
+) {
   const now = Date.now();
   db.prepare(
-    `INSERT INTO jobs (id, original_path, preset, quality, shot_type, status, approved, rejected, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, 'queued', 0, 0, ?, ?)`
-  ).run(j.id, j.original_path, j.preset, j.quality, j.shot_type, now, now);
+    `INSERT INTO jobs (id, original_path, preset, quality, shot_type, brand, status, approved, rejected, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 'queued', 0, 0, ?, ?)`
+  ).run(j.id, j.original_path, j.preset, j.quality, j.shot_type, j.brand ?? null, now, now);
 }
 
 export function deleteJob(id: string): Job | undefined {

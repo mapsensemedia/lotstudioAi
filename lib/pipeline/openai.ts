@@ -29,7 +29,20 @@ const SCENE: Record<Preset, string> = {
     'a photorealistic luxury dealership showroom with polished marble floor and warm accent spotlights',
 };
 
-function buildPrompt(preset: Preset): string {
+function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
+  // The number-plate holder / frame around the plate can carry a dealership's
+  // branding. When a photo belongs to a brand whose policy is "neutralize"
+  // (e.g. an EV Studio car wearing a Mainland Motors frame), strip that branding
+  // to a plain frame instead of the usual "leave the plate exactly as-is".
+  const plateLines = neutralizePlate
+    ? [
+        '- Keep the license plate itself — its position, size, shape and any registration characters — exactly as-is; do not relocate, resize, or restyle the plate',
+        '- REMOVE all dealership branding from the number-plate holder / surround / frame around the plate: erase any dealership name, logo, website, phone number, or other printed text on that frame, leaving a plain, clean, unbranded frame of the same shape and colour',
+        '- Do NOT invent or add any new text, logo, or branding of your own on the plate or its frame',
+      ]
+    : [
+        '- Preserve license plate position and shape (text may be left blank or kept as-is, but do not relocate it)',
+      ];
   return [
     'TASK: Clean and professionalize this vehicle listing photo.',
     '',
@@ -43,7 +56,7 @@ function buildPrompt(preset: Preset): string {
     '- Preserve exact wheel/rim design (same spoke count, same finish, same brake calipers)',
     '- Preserve exact paint color and finish (do not shift hue, do not change gloss, do not re-saturate)',
     '- Preserve headlights, taillights, mirrors, trim, and body lines (every contour identical)',
-    '- Preserve license plate position and shape (text may be left blank or kept as-is, but do not relocate it)',
+    ...plateLines,
     '- Preserve window tint exactly',
     '- Preserve ride height and wheel position exactly',
     '- Do NOT redesign, restyle, or "improve" the vehicle in any way',
@@ -93,6 +106,18 @@ const UPSTREAM_TIMEOUT_MS = 180_000;
 
 export type Quality = 'low' | 'medium' | 'high';
 export type ShotType = 'exterior' | 'interior' | 'detail' | 'interior_white';
+
+// Dealership identity attached to a job (supplied by the calling site, e.g. Lovable).
+export type Brand = 'ev_studio' | 'mainland_motors';
+
+// Per-brand policy for the number-plate holder / frame.
+//   'neutralize' → strip any dealership branding on the frame to a plain frame
+//   'keep'       → leave the plate and its frame exactly as-is (current behaviour)
+// Only applies to exterior shots (interior/detail have no visible plate).
+export const PLATE_POLICY: Record<Brand, 'neutralize' | 'keep'> = {
+  ev_studio: 'neutralize',
+  mainland_motors: 'keep',
+};
 
 function buildInteriorPrompt(): string {
   return [
@@ -182,9 +207,13 @@ export async function editImageWithOpenAI(
   preset: Preset,
   quality: Quality = 'medium',
   shotType: ShotType = 'exterior',
+  brand: Brand | null = null,
 ): Promise<Buffer> {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error('service_misconfigured');
+
+  // Neutralize the plate holder only for brands whose policy says so (exterior only).
+  const neutralizePlate = brand != null && PLATE_POLICY[brand] === 'neutralize';
 
   // Downscale large inputs to ~1536px max edge — gpt-image accepts up to 1536,
   // and smaller inputs upload + process faster without affecting output quality
@@ -199,7 +228,7 @@ export async function editImageWithOpenAI(
     shotType === 'interior' ? buildInteriorPrompt() :
     shotType === 'interior_white' ? buildInteriorWhitePrompt() :
     shotType === 'detail' ? buildDetailPrompt() :
-    buildPrompt(preset);
+    buildPrompt(preset, neutralizePlate);
 
   // Interior/detail must preserve the input aspect — forcing landscape makes the
   // model invent missing area, which can hallucinate an exterior car. Exterior

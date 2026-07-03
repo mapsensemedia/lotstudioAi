@@ -45,7 +45,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
 
     const newId = nanoid();
     // Reuse the source's original_path directly; the file is shared between both jobs intentionally.
-    createJob({ id: newId, original_path: source.original_path, preset, quality, shot_type });
+    createJob({ id: newId, original_path: source.original_path, preset, quality, shot_type, brand: source.brand });
     fireProcess(newId);
 
     const created = getJob(newId);

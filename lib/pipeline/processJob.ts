@@ -32,7 +32,7 @@ export async function processJob(jobId: string): Promise<void> {
     timings.load = Date.now() - t0;
 
     const t1 = Date.now();
-    const outBuf = await editImageWithOpenAI(origBuf, width, height, job.preset as Preset, job.quality, job.shot_type);
+    const outBuf = await editImageWithOpenAI(origBuf, width, height, job.preset as Preset, job.quality, job.shot_type, job.brand);
     timings.openai = Date.now() - t1;
 
     const t2 = Date.now();
@@ -47,6 +47,8 @@ export async function processJob(jobId: string): Promise<void> {
     const audit = {
       jobId,
       preset: job.preset,
+      brand: job.brand,
+      shot_type: job.shot_type,
       dimensions: { width, height },
       original_hash,
       pipeline_version: PIPELINE_VERSION,

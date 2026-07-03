@@ -42,7 +42,9 @@ function timingSafeEqual(a: string, b: string): boolean {
  * from the cookie gate so this key check is the sole gate.
  *
  * Request:  POST application/json
- *   { "image_url": "https://...", "preset"?, "shot_type"?, "quality"? }
+ *   { "image_url": "https://...", "preset"?, "shot_type"?, "quality"?, "brand"? }
+ *   brand: "ev_studio" | "mainland_motors" — optional; drives per-brand number-plate
+ *          holder policy (ev_studio strips dealership branding off the plate frame).
  * Response: 200 application/json
  *   { "id", "mime": "image/png", "width", "height", "image_base64" }
  */
@@ -113,6 +115,13 @@ export async function POST(req: NextRequest) {
   const quality: 'low' | 'medium' | 'high' =
     qRaw === 'low' || qRaw === 'high' ? qRaw : 'medium';
 
+  // Dealership identity (optional). Drives per-brand plate-holder policy:
+  // ev_studio strips branding off the number-plate frame, mainland_motors keeps it.
+  // Anything unrecognised (or absent) stays null → no plate changes.
+  const brandRaw = String(body.brand ?? '').trim();
+  const brand: 'ev_studio' | 'mainland_motors' | null =
+    brandRaw === 'ev_studio' || brandRaw === 'mainland_motors' ? brandRaw : null;
+
   // Download the source image by URL.
   let inputBuf: Buffer;
   const ac = new AbortController();
@@ -148,7 +157,7 @@ export async function POST(req: NextRequest) {
 
   try {
     await fsp.writeFile(origPath, inputBuf);
-    createJob({ id, original_path: origPath, preset, quality, shot_type });
+    createJob({ id, original_path: origPath, preset, quality, shot_type, brand });
 
     await processJob(id);
 
