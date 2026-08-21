@@ -10,6 +10,7 @@ function isPublic(pathname: string): boolean {
   if (pathname.startsWith('/favicon')) return true;
   // Public marketing images served from /public — no session required.
   if (pathname.startsWith('/samples/')) return true;
+  if (pathname.startsWith('/hero/')) return true;
   // Machine-to-machine integration endpoints authenticate via the x-api-key header
   // (checked inside each route), so they bypass the Supabase cookie gate.
   if (pathname.startsWith('/api/integrations/')) return true;

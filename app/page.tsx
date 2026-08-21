@@ -96,26 +96,51 @@ export default function HomePage() {
     <div>
       {/* HERO — full-coverage photograph, bottom-up scrim, left-anchored. */}
       <section className="relative flex min-h-[560px] items-end overflow-hidden bg-slate-900 md:min-h-[calc(100vh-4rem)]">
-        {/* TODO: replace with client photography (serve a mobile-sized hero asset). */}
+        <picture>
+          <source
+            media="(min-width: 768px)"
+            type="image/webp"
+            srcSet="/hero/showroom-1280.webp 1280w, /hero/showroom.webp 1672w"
+            sizes="100vw"
+          />
+          <img
+            src="/hero/showroom-mobile.webp"
+            srcSet="/hero/showroom-mobile-800.webp 800w, /hero/showroom-mobile.webp 1122w"
+            sizes="100vw"
+            alt="A dark grey SUV parked on polished concrete in a daylit showroom"
+            width={1672}
+            height={941}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+        </picture>
+        {/* Scrim: bottom-up base, plus a left wash so the copy column holds
+            contrast over the bright window wall. */}
         <div
           aria-hidden
-          className="absolute inset-0 bg-slate-800"
+          className="absolute inset-0"
           style={{
-            backgroundImage:
-              'radial-gradient(120% 90% at 70% 20%, #334155 0%, #1e293b 55%, #0f172a 100%)',
+            background:
+              'linear-gradient(to top, rgba(15,23,42,0.82) 0%, rgba(15,23,42,0.55) 35%, rgba(15,23,42,0) 80%)',
           }}
         />
         <div
           aria-hidden
-          className="absolute inset-x-0 bottom-0 h-3/4"
+          className="absolute inset-0 md:hidden"
+          style={{ background: 'rgba(15,23,42,0.32)' }}
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 hidden md:block"
           style={{
             background:
-              'linear-gradient(to top, rgba(15,23,42,0.7) 0%, rgba(15,23,42,0) 100%)',
+              'linear-gradient(to right, rgba(15,23,42,0.78) 0%, rgba(15,23,42,0.38) 45%, rgba(15,23,42,0) 72%)',
           }}
         />
         <div className="shell relative w-full pb-16 pt-24 md:pb-24 md:pt-32">
           <Reveal className="max-w-3xl">
-            <span className="eyebrow text-indigo-300">
+            <span className="eyebrow text-indigo-200">
               New: bulk export with per-image audit
             </span>
             <h1 className="h1 mt-5 font-display font-semibold tracking-tight text-white">
