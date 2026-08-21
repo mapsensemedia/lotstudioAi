@@ -36,10 +36,20 @@ export async function eraseJob(jobId: string): Promise<void> {
     timings.openai = Date.now() - t1;
 
     const t2 = Date.now();
-    const outputPath = path.join(STORAGE, 'outputs', `${jobId}.png`);
-    await fs.writeFile(outputPath, outBuf);
-    const thumbPath = path.join(STORAGE, 'thumbs', `${jobId}.png`);
-    await sharp(outBuf).resize({ width: 512, height: 512, fit: 'inside' }).png().toFile(thumbPath);
+    // Deliverable is JPEG: these are photographs with no alpha, so PNG stored the
+    // same picture ~4x larger. 4:4:4 chroma keeps saturated paint and lamp colour
+    // crisp; mozjpeg buys a further ~10% at identical quality.
+    const outputPath = path.join(STORAGE, 'outputs', `${jobId}.jpg`);
+    await sharp(outBuf)
+      .jpeg({ quality: 92, chromaSubsampling: '4:4:4', mozjpeg: true })
+      .toFile(outputPath);
+
+    // Thumbnail never leaves the dashboard grid, so it can use the efficient format.
+    const thumbPath = path.join(STORAGE, 'thumbs', `${jobId}.webp`);
+    await sharp(outBuf)
+      .resize({ width: 512, height: 512, fit: 'inside' })
+      .webp({ quality: 80 })
+      .toFile(thumbPath);
     timings.write = Date.now() - t2;
     timings.total = Date.now() - t0;
 

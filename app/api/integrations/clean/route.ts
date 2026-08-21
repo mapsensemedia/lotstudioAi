@@ -46,7 +46,7 @@ function timingSafeEqual(a: string, b: string): boolean {
  *   brand: "ev_studio" | "mainland_motors" — optional; drives per-brand number-plate
  *          holder policy (ev_studio strips dealership branding off the plate frame).
  * Response: 200 application/json
- *   { "id", "mime": "image/png", "width", "height", "image_base64" }
+ *   { "id", "mime": "image/jpeg", "width", "height", "image_base64" }
  */
 // Accept the key from several common header shapes and trim stray whitespace/newlines,
 // so a caller that uses Authorization: Bearer or pastes a key with a trailing newline
@@ -174,7 +174,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       id,
-      mime: 'image/png',
+      mime: meta.format ? `image/${meta.format}` : 'application/octet-stream',
       width: meta.width ?? null,
       height: meta.height ?? null,
       image_base64: outBuf.toString('base64'),
