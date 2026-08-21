@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import JobCard, { type JobDTO } from '@/components/JobCard';
+import Modal from '@/components/Modal';
 import { useToast } from '@/components/Toast';
 
 const PRESETS = [
@@ -45,6 +46,10 @@ export default function DashboardPage() {
   const [exporting, setExporting] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
+  const [selectMode, setSelectMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -185,6 +190,58 @@ export default function DashboardPage() {
         return jobs;
     }
   }, [jobs, filter]);
+
+  const toggleSelect = useCallback((id: string, on: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }, []);
+
+  function exitSelectMode() {
+    setSelectMode(false);
+    setSelectedIds(new Set());
+  }
+
+  async function handleBulkDelete() {
+    const ids = [...selectedIds];
+    if (!ids.length) return;
+    setDeleting(true);
+    let failed = 0;
+    // Reuse the per-job DELETE endpoint so file cleanup stays in one place.
+    // Small batches keep the request count sane without hammering the server.
+    for (let i = 0; i < ids.length; i += 4) {
+      const batch = ids.slice(i, i + 4);
+      const results = await Promise.all(
+        batch.map((id) =>
+          fetch(`/api/jobs/${id}`, { method: 'DELETE' })
+            .then((r) => r.ok)
+            .catch(() => false)
+        )
+      );
+      failed += results.filter((ok) => !ok).length;
+    }
+    setDeleting(false);
+    setConfirmDelete(false);
+    exitSelectMode();
+    await fetchJobs();
+    const deleted = ids.length - failed;
+    if (failed) {
+      toast({
+        kind: 'error',
+        title: `Deleted ${deleted} of ${ids.length}`,
+        description: `${failed} ${failed === 1 ? 'photo' : 'photos'} couldn’t be deleted — please try again.`,
+      });
+    } else {
+      toast({
+        kind: 'success',
+        title: `Deleted ${deleted} ${deleted === 1 ? 'photo' : 'photos'}`,
+        description: 'The images and their audit files have been removed.',
+      });
+    }
+  }
 
   return (
     <div className="shell space-y-10 py-10 pb-28 md:py-14">
@@ -412,13 +469,55 @@ export default function DashboardPage() {
               );
             })}
           </div>
-          <button
-            onClick={fetchJobs}
-            className="shrink-0 whitespace-nowrap pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600 transition-colors hover:text-slate-900"
-          >
-            Refresh
-          </button>
+          <div className="flex shrink-0 items-center gap-4 pb-2">
+            <button
+              onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
+              className={`whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors ${
+                selectMode ? 'text-indigo-700' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {selectMode ? 'Cancel' : 'Select'}
+            </button>
+            <button
+              onClick={fetchJobs}
+              className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600 transition-colors hover:text-slate-900"
+            >
+              Refresh
+            </button>
+          </div>
         </div>
+
+        {selectMode && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-slate-200 bg-slate-50 px-4 py-3">
+            <div className="text-sm text-slate-700">
+              <span className="font-semibold text-slate-900">{selectedIds.size}</span> selected
+              <span className="text-slate-500"> of {filtered.length}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                onClick={() => setSelectedIds(new Set(filtered.map((j) => j.id)))}
+                disabled={filtered.length === 0 || selectedIds.size === filtered.length}
+                className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600 transition-colors hover:text-slate-900 disabled:opacity-40"
+              >
+                Select all
+              </button>
+              <button
+                onClick={() => setSelectedIds(new Set())}
+                disabled={selectedIds.size === 0}
+                className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600 transition-colors hover:text-slate-900 disabled:opacity-40"
+              >
+                Clear
+              </button>
+              <button
+                onClick={() => setConfirmDelete(true)}
+                disabled={selectedIds.size === 0}
+                className="btn btn-sm border border-red-600 bg-white text-red-700 transition hover:bg-red-50 disabled:opacity-40"
+              >
+                Delete selected
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="mt-8">
           {jobsLoading ? (
@@ -432,12 +531,47 @@ export default function DashboardPage() {
           ) : (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((job) => (
-                <JobCard key={job.id} job={job} onChange={fetchJobs} />
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  onChange={fetchJobs}
+                  selectable={selectMode}
+                  selected={selectedIds.has(job.id)}
+                  onSelectChange={toggleSelect}
+                />
               ))}
             </div>
           )}
         </div>
       </section>
+
+      <Modal
+        open={confirmDelete}
+        onClose={() => (deleting ? undefined : setConfirmDelete(false))}
+        title="Delete selected photos?"
+      >
+        <p className="measure text-sm text-slate-700">
+          {selectedIds.size} {selectedIds.size === 1 ? 'photo' : 'photos'} will be permanently
+          deleted, along with the processed image, thumbnail, and audit file. This cannot be
+          undone.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button
+            onClick={handleBulkDelete}
+            disabled={deleting}
+            className="btn btn-sm bg-red-600 text-white transition hover:bg-red-700 disabled:opacity-40"
+          >
+            {deleting ? 'Deleting…' : `Delete ${selectedIds.size}`}
+          </button>
+          <button
+            onClick={() => setConfirmDelete(false)}
+            disabled={deleting}
+            className="btn-secondary btn-sm disabled:opacity-40"
+          >
+            Cancel
+          </button>
+        </div>
+      </Modal>
 
       {/* Sticky export bar */}
       <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white shadow-[0_-4px_12px_-4px_rgba(15,23,42,0.08)]">

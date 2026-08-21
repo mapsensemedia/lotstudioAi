@@ -44,9 +44,16 @@ const PRESET_LABELS: Record<string, string> = {
 export default function JobCard({
   job,
   onChange,
+  selectable = false,
+  selected = false,
+  onSelectChange,
 }: {
   job: JobDTO;
   onChange: () => void;
+  /** Show the selection checkbox and make the whole preview a toggle target. */
+  selectable?: boolean;
+  selected?: boolean;
+  onSelectChange?: (id: string, selected: boolean) => void;
 }) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
@@ -95,36 +102,57 @@ export default function JobCard({
 
   return (
     <div
-      className={`relative flex flex-col overflow-hidden border border-slate-200 bg-white shadow-card transition ${
-        rejected ? 'opacity-60' : ''
-      }`}
+      className={`relative flex flex-col overflow-hidden bg-white shadow-card transition ${
+        selected ? 'border-2 border-indigo-700' : 'border border-slate-200'
+      } ${rejected && !selected ? 'opacity-60' : ''}`}
     >
-      <button
-        onClick={handleDelete}
-        disabled={busy}
-        aria-label="Delete job"
-        className="absolute right-0 top-0 z-10 bg-white/90 p-2 text-slate-600 ring-1 ring-slate-200 transition hover:bg-white hover:text-red-600 disabled:opacity-40"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      {!selectable && (
+        <button
+          onClick={handleDelete}
+          disabled={busy}
+          aria-label="Delete job"
+          className="absolute right-0 top-0 z-10 bg-white/90 p-2 text-slate-600 ring-1 ring-slate-200 transition hover:bg-white hover:text-red-600 disabled:opacity-40"
         >
-          <polyline points="3 6 5 6 21 6" />
-          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-          <path d="M10 11v6" />
-          <path d="M14 11v6" />
-          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
-        </svg>
-      </button>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          </svg>
+        </button>
+      )}
 
-      <div className="relative aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden">
+      <div
+        className={`relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-slate-100 ${
+          selectable ? 'cursor-pointer' : ''
+        }`}
+        onClick={selectable ? () => onSelectChange?.(job.id, !selected) : undefined}
+      >
+        {selectable && (
+          <label
+            className="absolute left-0 top-0 z-10 flex h-11 w-11 cursor-pointer items-center justify-center bg-white/90 ring-1 ring-slate-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="sr-only">Select this job</span>
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={(e) => onSelectChange?.(job.id, e.target.checked)}
+              className="h-4 w-4 accent-indigo-700"
+            />
+          </label>
+        )}
         {job.thumb_url ? (
           <img
             src={job.thumb_url}
