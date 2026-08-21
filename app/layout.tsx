@@ -64,10 +64,10 @@ const FOOTER_COLS: { title: string; links: { label: string; href: string }[] }[]
   {
     title: 'Legal',
     links: [
-      { label: 'Terms', href: '#' },
-      { label: 'Privacy', href: '#' },
-      { label: 'DPA', href: '#' },
-      { label: 'Security', href: '#' },
+      { label: 'Terms', href: '/terms' },
+      { label: 'Privacy', href: '/privacy' },
+      { label: 'DPA', href: '/dpa' },
+      { label: 'Security', href: '/security' },
     ],
   },
 ];

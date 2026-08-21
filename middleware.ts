@@ -2,7 +2,21 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
 // Public paths (everything else is gated).
-const PUBLIC_PATHS = ['/', '/about', '/contact', '/pricing', '/faq', '/login', '/auth/callback'];
+const PUBLIC_PATHS = [
+  '/',
+  '/about',
+  '/contact',
+  '/pricing',
+  '/faq',
+  '/login',
+  '/auth/callback',
+  // Legal documents must be reachable without a session — customers and their
+  // compliance teams read these before they ever have an account.
+  '/terms',
+  '/privacy',
+  '/dpa',
+  '/security',
+];
 
 function isPublic(pathname: string): boolean {
   if (PUBLIC_PATHS.includes(pathname)) return true;
