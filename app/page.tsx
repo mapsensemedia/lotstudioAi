@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import Reveal from '@/components/Reveal';
+import TrustBand from '@/components/TrustBand';
 
 const SAMPLES = [
   { caption: 'SUV → Studio White', after: 'Studio White' },
@@ -45,172 +47,215 @@ const STEPS = [
 ];
 
 function Placeholder({ kind, label }: { kind: 'before' | 'after'; label: string }) {
+  // TODO: replace with client photography.
   if (kind === 'before') {
     return (
-      <div className="aspect-[4/3] rounded-md bg-slate-200 flex flex-col items-center justify-center text-slate-500 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-300 via-slate-200 to-slate-400 opacity-60" />
-        <span className="relative text-xs font-medium uppercase tracking-wide text-slate-600">
+      <div className="relative flex aspect-[4/3] flex-col items-center justify-center overflow-hidden bg-slate-200 text-slate-600">
+        <span className="relative text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
           {label}
         </span>
-        <span className="relative mt-1 text-[10px] text-slate-500">Before</span>
+        <span className="relative mt-1 text-[11px] text-slate-500">Before</span>
       </div>
     );
   }
   return (
-    <div className="aspect-[4/3] rounded-md bg-white ring-1 ring-slate-200 flex flex-col items-center justify-center relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-white via-white to-slate-100" />
-      <span className="relative text-xs font-medium uppercase tracking-wide text-slate-700">
+    <div className="relative flex aspect-[4/3] flex-col items-center justify-center overflow-hidden bg-white ring-1 ring-slate-200">
+      <span className="relative text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">
         {label}
       </span>
-      <span className="relative mt-1 text-[10px] text-indigo-600">After</span>
+      <span className="relative mt-1 text-[11px] text-indigo-500">After</span>
     </div>
   );
 }
 
 export default function HomePage() {
   return (
-    <div className="space-y-24">
-      {/* Hero */}
-      <section className="text-center pt-10">
-        <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-indigo-100">
-          New: bulk export with per-image audit
-        </div>
-        <h1 className="mt-5 text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-900">
-          Showroom-ready photos for your inventory
-        </h1>
-        <p className="mt-5 text-lg text-slate-600 max-w-2xl mx-auto">
-          Swap messy lot backgrounds for a clean studio backdrop in seconds. Built for
-          dealerships that want consistent, professional listings — your vehicle, new backdrop.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/dashboard"
-            className="inline-block rounded-md bg-indigo-600 px-6 py-3 text-white font-medium hover:bg-indigo-700 shadow-sm"
-          >
-            Open dashboard
-          </Link>
-          <Link
-            href="/pricing"
-            className="inline-block rounded-md bg-white px-6 py-3 text-slate-800 font-medium ring-1 ring-slate-200 hover:ring-indigo-300"
-          >
-            See pricing
-          </Link>
-        </div>
-        <p className="mt-6 text-sm text-slate-500">
-          Your vehicle pixels are preserved — only the background is replaced.
-        </p>
-      </section>
-
-      {/* Sample gallery */}
-      <section>
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-            Before and after, side by side
-          </h2>
-          <p className="mt-3 text-slate-600">
-            The vehicle is the same in every pair. Only the background is replaced.
-          </p>
-        </div>
-        <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {SAMPLES.map((s) => (
-            <figure key={s.caption} className="space-y-3">
-              <div className="grid grid-cols-2 gap-2">
-                <Placeholder kind="before" label="Lot photo" />
-                <Placeholder kind="after" label="Studio background" />
-              </div>
-              <figcaption className="text-sm text-slate-600 text-center">{s.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      {/* Features */}
-      <section>
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-            Built for dealership inventory pipelines
-          </h2>
-          <p className="mt-3 text-slate-600">
-            Background replacement only. Nothing about the vehicle changes.
-          </p>
-        </div>
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((f) => (
-            <div
-              key={f.title}
-              className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm"
-            >
-              <div className="h-10 w-10 rounded-md bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-5 w-5"
-                >
-                  {f.icon}
-                </svg>
-              </div>
-              <h3 className="mt-4 font-semibold text-slate-900">{f.title}</h3>
-              <p className="mt-2 text-sm text-slate-600">{f.body}</p>
+    <div>
+      {/* HERO — full-coverage photograph, bottom-up scrim, left-anchored. */}
+      <section className="relative flex min-h-[560px] items-end overflow-hidden bg-slate-900 md:min-h-[calc(100vh-4rem)]">
+        {/* TODO: replace with client photography (serve a mobile-sized hero asset). */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-slate-800"
+          style={{
+            backgroundImage:
+              'radial-gradient(120% 90% at 70% 20%, #334155 0%, #1e293b 55%, #0f172a 100%)',
+          }}
+        />
+        <div
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-3/4"
+          style={{
+            background:
+              'linear-gradient(to top, rgba(15,23,42,0.7) 0%, rgba(15,23,42,0) 100%)',
+          }}
+        />
+        <div className="shell relative w-full pb-16 pt-24 md:pb-24 md:pt-32">
+          <Reveal className="max-w-3xl">
+            <span className="eyebrow text-indigo-300">
+              New: bulk export with per-image audit
+            </span>
+            <h1 className="h1 mt-5 font-display font-semibold tracking-tight text-white">
+              Showroom-ready photos for your inventory
+            </h1>
+            <p className="measure mt-6 text-lg text-slate-200">
+              Swap messy lot backgrounds for a clean studio backdrop in seconds. Built for
+              dealerships that want consistent, professional listings — your vehicle, new
+              backdrop.
+            </p>
+            <div className="mt-10">
+              <Link href="/dashboard" className="btn-on-dark">
+                Open dashboard
+              </Link>
             </div>
-          ))}
+            <p className="mt-8 text-sm text-slate-300">
+              Your vehicle pixels are preserved — only the background is replaced.
+            </p>
+          </Reveal>
         </div>
       </section>
 
-      {/* How it works */}
-      <section>
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">How it works</h2>
-          <p className="mt-3 text-slate-600">From parking lot to product page in four steps.</p>
+      {/* TRUST BAND */}
+      <TrustBand />
+
+      {/* Sample gallery — card row, horizontal snap rail on mobile. */}
+      <section className="section bg-white">
+        <div className="shell">
+          <Reveal className="max-w-2xl">
+            <span className="eyebrow">Sample results</span>
+            <h2 className="h2 mt-4 font-display text-slate-900">
+              Before and after, side by side
+            </h2>
+            <p className="measure mt-4 text-slate-600">
+              The vehicle is the same in every pair. Only the background is replaced.
+            </p>
+          </Reveal>
+          <Reveal className="mt-12 md:mt-16">
+            <div className="snap-rail -mx-5 flex gap-5 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0">
+              {SAMPLES.map((s) => (
+                <figure
+                  key={s.caption}
+                  className="snap-item card flex w-[78vw] shrink-0 flex-col p-5 md:w-auto md:p-6"
+                >
+                  <div className="grid grid-cols-2 gap-2">
+                    <Placeholder kind="before" label="Lot photo" />
+                    <Placeholder kind="after" label="Studio background" />
+                  </div>
+                  <figcaption className="mt-5 text-sm text-slate-600">{s.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </Reveal>
         </div>
-        <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((s) => (
-            <li
-              key={s.n}
-              className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm relative"
-            >
-              <div className="text-xs font-semibold text-indigo-600 tracking-widest">{s.n}</div>
-              <div className="mt-2 font-semibold text-slate-900">{s.title}</div>
-              <p className="mt-1 text-sm text-slate-600">{s.body}</p>
-            </li>
-          ))}
-        </ol>
       </section>
 
-      {/* Pricing teaser */}
-      <section className="rounded-lg border border-slate-200 bg-white p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="font-semibold text-slate-900">Simple per-image pricing</div>
-          <div className="text-sm text-slate-600">
-            Pay only for the studio backgrounds you export.
+      {/* Features — tinted full-bleed band, single centred column head + grid. */}
+      <section className="section bg-indigo-50">
+        <div className="shell">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <span className="eyebrow">Capabilities</span>
+            <h2 className="h2 mt-4 font-display text-slate-900">
+              Built for dealership inventory pipelines
+            </h2>
+            <p className="mx-auto mt-4 max-w-measure text-slate-600">
+              Background replacement only. Nothing about the vehicle changes.
+            </p>
+          </Reveal>
+          <Reveal className="mt-12 md:mt-16">
+            <div className="snap-rail -mx-5 flex gap-5 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-2 md:gap-8 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-4">
+              {FEATURES.map((f) => (
+                <div
+                  key={f.title}
+                  className="snap-item card flex w-[78vw] shrink-0 flex-col p-8 md:w-auto"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-7 w-7 text-indigo-500"
+                  >
+                    {f.icon}
+                  </svg>
+                  <h3 className="h3 mt-6 font-display text-slate-900">{f.title}</h3>
+                  <p className="mt-3 text-sm text-slate-600">{f.body}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* How it works — asymmetric split: heading left, steps right. */}
+      <section className="section bg-white">
+        <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <Reveal className="lg:col-span-4">
+            <span className="eyebrow">Process</span>
+            <h2 className="h2 mt-4 font-display text-slate-900">How it works</h2>
+            <p className="measure mt-4 text-slate-600">
+              From parking lot to product page in four steps.
+            </p>
+          </Reveal>
+          <Reveal className="lg:col-span-8">
+            <ol className="grid gap-x-12 gap-y-10 sm:grid-cols-2">
+              {STEPS.map((s) => (
+                <li key={s.n}>
+                  <div className="font-display text-4xl font-medium leading-none text-indigo-500 md:text-5xl">
+                    {s.n}
+                  </div>
+                  <div className="mt-4 font-display text-lg font-semibold text-slate-900">
+                    {s.title}
+                  </div>
+                  <p className="mt-2 text-sm text-slate-600">{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Pricing teaser — hairline-separated split. */}
+      <section className="bg-white">
+        <div className="shell">
+          <div className="hairline">
+            <Reveal className="flex flex-col gap-6 py-12 sm:flex-row sm:items-center sm:justify-between md:py-16">
+              <div>
+                <span className="eyebrow">Pricing</span>
+                <div className="mt-3 font-display text-xl font-semibold text-slate-900">
+                  Simple per-image pricing
+                </div>
+                <div className="mt-2 text-sm text-slate-600">
+                  Pay only for the studio backgrounds you export.
+                </div>
+              </div>
+              <Link href="/pricing" className="btn-secondary btn-sm shrink-0">
+                See pricing →
+              </Link>
+            </Reveal>
           </div>
         </div>
-        <Link
-          href="/pricing"
-          className="text-sm font-medium text-indigo-600 hover:text-indigo-700"
-        >
-          See pricing →
-        </Link>
       </section>
 
-      {/* Bottom CTA banner */}
-      <section className="rounded-xl bg-indigo-600 text-white px-8 py-12 sm:py-16 text-center">
-        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-          Ready to upgrade your listing photos?
-        </h2>
-        <p className="mt-3 text-indigo-100 max-w-xl mx-auto">
-          Start replacing backgrounds in your inventory shots today. Your vehicle, new backdrop.
-        </p>
-        <div className="mt-7">
-          <Link
-            href="/dashboard"
-            className="inline-block rounded-md bg-white px-6 py-3 text-indigo-700 font-medium hover:bg-indigo-50"
-          >
-            Open dashboard
-          </Link>
+      {/* Bottom CTA — full-bleed primary band. */}
+      <section className="section bg-indigo-700 text-white">
+        <div className="shell">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <span className="eyebrow text-indigo-200">Get started</span>
+            <h2 className="h2 mt-4 font-display text-white">
+              Ready to upgrade your listing photos?
+            </h2>
+            <p className="mx-auto mt-4 max-w-measure text-indigo-100">
+              Start replacing backgrounds in your inventory shots today. Your vehicle, new
+              backdrop.
+            </p>
+            <div className="mt-10">
+              <Link href="/dashboard" className="btn-on-dark">
+                Open dashboard
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
     </div>

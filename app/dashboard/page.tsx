@@ -187,7 +187,7 @@ export default function DashboardPage() {
   }, [jobs, filter]);
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="shell space-y-6 py-10 pb-24">
       {/* Stats strip */}
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {[
@@ -421,19 +421,19 @@ export default function DashboardPage() {
       </section>
 
       {/* Sticky export bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur shadow-[0_-4px_12px_-4px_rgba(15,23,42,0.08)]">
-        <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+      <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white shadow-[0_-4px_12px_-4px_rgba(15,23,42,0.08)]">
+        <div className="shell flex items-center justify-between gap-4 py-3">
           <div className="text-sm text-slate-600">
             <span className="font-semibold text-slate-900">{stats.approved}</span> approved
             {jobs.length > 0 && (
               <span className="text-slate-500"> of {jobs.length}</span>
             )}
-            <span className="text-slate-400"> · ready to export</span>
+            <span className="text-slate-500"> · ready to export</span>
           </div>
           <button
             onClick={handleExport}
             disabled={exporting || stats.approved === 0}
-            className="rounded-md bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-40 shadow-sm"
+            className="btn-primary btn-compact shrink-0 whitespace-nowrap disabled:opacity-40"
           >
             {exporting ? 'Preparing ZIP…' : 'Export approved as ZIP'}
           </button>

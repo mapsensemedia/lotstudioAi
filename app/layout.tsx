@@ -1,8 +1,23 @@
 import './globals.css';
 import type { Metadata } from 'next';
+import { Montserrat, Poppins } from 'next/font/google';
 import Link from 'next/link';
 import { ToastProvider } from '@/components/Toast';
 import { getSupabaseServer } from '@/lib/supabase/server';
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-montserrat',
+  display: 'swap',
+});
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-poppins',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'LotStudio AI',
@@ -64,39 +79,40 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     data: { user },
   } = await supabase.auth.getUser();
   return (
-    <html lang="en">
+    <html lang="en" className={`${montserrat.variable} ${poppins.variable}`}>
       <body>
         <ToastProvider>
-          <header className="border-b border-slate-200 bg-white">
-            <div className="mx-auto max-w-6xl px-6 py-4 flex items-center justify-between gap-6">
-              <Link href="/" className="font-semibold text-lg tracking-tight shrink-0">
-                LotStudio<span className="text-indigo-600"> AI</span>
+          <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
+            <div className="shell flex h-14 items-center justify-between gap-3 md:h-16 md:gap-6">
+              <Link
+                href="/"
+                className="shrink-0 font-display text-base font-semibold tracking-tight min-[360px]:text-lg sm:text-xl md:text-[1.6rem]"
+              >
+                LotStudio<span className="text-indigo-700"> AI</span>
               </Link>
-              <nav className="hidden md:flex items-center gap-7 text-sm text-slate-700">
+              <nav className="hidden items-center gap-8 text-sm text-slate-700 lg:flex">
                 {NAV_LINKS.map((l) => (
-                  <Link key={l.href} href={l.href} className="hover:text-indigo-600">
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    className="py-2 transition-colors hover:text-indigo-700"
+                  >
                     {l.label}
                   </Link>
                 ))}
               </nav>
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex shrink-0 items-center gap-1.5 min-[360px]:gap-2 md:gap-4">
                 <Link
                   href="/erase"
-                  className="hidden sm:inline-block rounded-md bg-white px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"
+                  className="hidden items-center px-1 py-2 text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700 md:inline-flex"
                 >
                   Magic Eraser
-                </Link>
-                <Link
-                  href="/dashboard"
-                  className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 shadow-sm"
-                >
-                  Open dashboard
                 </Link>
                 {user ? (
                   <form action="/api/auth/signout" method="post">
                     <button
                       type="submit"
-                      className="rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900"
+                      className="inline-flex min-h-[44px] items-center px-1 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
                       title={user.email ?? ''}
                     >
                       Sign out
@@ -105,36 +121,45 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 ) : (
                   <Link
                     href="/login"
-                    className="rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900"
+                    className="inline-flex min-h-[44px] items-center px-1 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
                   >
                     Sign in
                   </Link>
                 )}
+                <Link href="/dashboard" className="btn-primary btn-compact whitespace-nowrap">
+                  Open dashboard
+                </Link>
               </div>
             </div>
           </header>
-          <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
-          <footer className="mt-16 border-t border-slate-200 bg-slate-50 text-slate-700">
-            <div className="mx-auto max-w-6xl px-6 py-12">
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
+
+          <main>{children}</main>
+
+          <footer className="border-t border-slate-200 bg-white text-slate-700">
+            <div className="shell py-16 md:py-24">
+              <div className="grid grid-cols-2 gap-10 md:grid-cols-5 md:gap-8">
                 <div className="col-span-2 md:col-span-1">
-                  <Link href="/" className="font-semibold text-base tracking-tight">
-                    LotStudio<span className="text-indigo-600"> AI</span>
+                  <Link
+                    href="/"
+                    className="font-display text-2xl font-semibold tracking-tight md:text-[1.75rem]"
+                  >
+                    LotStudio<span className="text-indigo-700"> AI</span>
                   </Link>
-                  <p className="mt-3 text-xs text-slate-500 max-w-[14rem]">
+                  <p className="mt-4 max-w-[16rem] text-sm text-slate-600">
                     Studio backgrounds for dealership inventory photos. Vehicle pixels stay
                     untouched.
                   </p>
                 </div>
                 {FOOTER_COLS.map((col) => (
                   <div key={col.title}>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-slate-900">
-                      {col.title}
-                    </div>
-                    <ul className="mt-3 space-y-2 text-sm">
+                    <div className="eyebrow">{col.title}</div>
+                    <ul className="mt-4 space-y-3 text-sm">
                       {col.links.map((l) => (
                         <li key={l.label}>
-                          <Link href={l.href} className="text-slate-600 hover:text-indigo-600">
+                          <Link
+                            href={l.href}
+                            className="inline-flex min-h-[44px] items-center text-slate-600 transition-colors hover:text-indigo-700 md:min-h-0"
+                          >
                             {l.label}
                           </Link>
                         </li>
@@ -143,7 +168,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </div>
                 ))}
               </div>
-              <div className="mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            </div>
+            <div className="hairline">
+              <div className="shell flex flex-col items-start justify-between gap-2 py-6 text-xs text-slate-500 sm:flex-row sm:items-center">
                 <div>© {year} LotStudio AI. All rights reserved.</div>
                 <div>Built for car dealerships.</div>
               </div>

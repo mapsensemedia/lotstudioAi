@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useToast } from '@/components/Toast';
+import Reveal from '@/components/Reveal';
 
 export default function ContactPage() {
   const { toast } = useToast();
@@ -29,97 +30,95 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="space-y-12">
-      <section className="pt-10 text-center">
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900">
-          Talk to us
-        </h1>
-        <p className="mt-5 text-lg text-slate-600 max-w-2xl mx-auto">
-          Questions about bulk pricing, group rollouts, or custom backdrops? Send us a note.
-        </p>
+    <div className="bg-white">
+      <section className="section-sm pt-16 md:pt-28">
+        <div className="shell">
+          <Reveal className="max-w-3xl">
+            <span className="eyebrow">Contact</span>
+            <h1 className="h1 mt-5 font-display font-semibold tracking-tight text-slate-900">
+              Talk to us
+            </h1>
+            <p className="measure mt-6 text-lg text-slate-600">
+              Questions about bulk pricing, group rollouts, or custom backdrops? Send us a note.
+            </p>
+          </Reveal>
+        </div>
       </section>
 
-      <section className="grid gap-10 lg:grid-cols-3">
-        <form
-          onSubmit={handleSubmit}
-          className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4"
-        >
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-sm">
-              <span className="block text-slate-700 mb-1">Name</span>
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-md border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              />
-            </label>
-            <label className="text-sm">
-              <span className="block text-slate-700 mb-1">Dealership</span>
-              <input
-                required
-                value={dealership}
-                onChange={(e) => setDealership(e.target.value)}
-                className="w-full rounded-md border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              />
-            </label>
-          </div>
-          <label className="text-sm block">
-            <span className="block text-slate-700 mb-1">Email</span>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-            />
-          </label>
-          <label className="text-sm block">
-            <span className="block text-slate-700 mb-1">Message</span>
-            <textarea
-              required
-              rows={5}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-md bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {submitting ? 'Sending…' : 'Send message'}
-          </button>
-        </form>
+      <section className="section-sm pb-16 md:pb-24">
+        <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <Reveal className="lg:col-span-7">
+            <form onSubmit={handleSubmit} className="card space-y-6 p-6 md:p-10">
+              <div className="grid gap-6 sm:grid-cols-2">
+                <label className="block">
+                  <span className="field-label">Name</span>
+                  <input
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="field"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">Dealership</span>
+                  <input
+                    required
+                    value={dealership}
+                    onChange={(e) => setDealership(e.target.value)}
+                    className="field"
+                  />
+                </label>
+              </div>
+              <label className="block">
+                <span className="field-label">Email</span>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="field"
+                />
+              </label>
+              <label className="block">
+                <span className="field-label">Message</span>
+                <textarea
+                  required
+                  rows={5}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className="field"
+                />
+              </label>
+              <button type="submit" disabled={submitting} className="btn-primary disabled:opacity-50">
+                {submitting ? 'Sending…' : 'Send message'}
+              </button>
+            </form>
+          </Reveal>
 
-        <aside className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-5">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-              Email
+          <Reveal className="lg:col-span-4 lg:col-start-9">
+            <div className="border-t border-slate-200">
+              <div className="border-b border-slate-200 py-6">
+                <div className="eyebrow">Email</div>
+                <a
+                  href="mailto:hello@lotstudio.ai"
+                  className="mt-2 inline-flex min-h-[44px] items-center text-slate-900 transition-colors hover:text-indigo-700"
+                >
+                  hello@lotstudio.ai
+                </a>
+              </div>
+              <div className="border-b border-slate-200 py-6">
+                <div className="eyebrow">Hours</div>
+                <div className="mt-2 text-sm text-slate-700">Mon–Fri, 9am–6pm CT</div>
+              </div>
+              <div className="border-b border-slate-200 py-6">
+                <div className="eyebrow">Response time</div>
+                <div className="mt-2 text-sm text-slate-700">
+                  We typically reply within 1 business day.
+                </div>
+              </div>
             </div>
-            <a
-              href="mailto:hello@lotstudio.ai"
-              className="mt-1 block text-slate-900 hover:text-indigo-600"
-            >
-              hello@lotstudio.ai
-            </a>
-          </div>
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-              Hours
-            </div>
-            <div className="mt-1 text-slate-700 text-sm">Mon–Fri, 9am–6pm CT</div>
-          </div>
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-              Response time
-            </div>
-            <div className="mt-1 text-slate-700 text-sm">
-              We typically reply within 1 business day.
-            </div>
-          </div>
-        </aside>
+          </Reveal>
+        </div>
       </section>
     </div>
   );

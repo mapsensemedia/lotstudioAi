@@ -1,3 +1,5 @@
+import Reveal from '@/components/Reveal';
+
 type Item = { q: string; a: string };
 
 const PRODUCT: Item[] = [
@@ -57,30 +59,33 @@ const OPERATIONS: Item[] = [
   },
 ];
 
-function Group({ title, items }: { title: string; items: Item[] }) {
+function Group({ title, items, eyebrow }: { title: string; items: Item[]; eyebrow: string }) {
   return (
-    <section>
-      <h2 className="text-xl font-semibold text-slate-900">{title}</h2>
-      <div className="mt-4 divide-y divide-slate-200 rounded-lg border border-slate-200 bg-white">
-        {items.map((it) => (
-          <details key={it.q} className="group">
-            <summary className="flex cursor-pointer items-center justify-between px-5 py-4 text-sm font-medium text-slate-900 list-none">
-              <span>{it.q}</span>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4 text-slate-400 transition group-open:rotate-180"
-              >
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </summary>
-            <div className="px-5 pb-4 text-sm text-slate-600">{it.a}</div>
-          </details>
-        ))}
+    <section className="section-sm">
+      <div className="shell grid gap-8 lg:grid-cols-12 lg:gap-16">
+        <Reveal className="lg:col-span-4">
+          <span className="eyebrow">{eyebrow}</span>
+          <h2 className="h2 mt-4 font-display text-slate-900">{title}</h2>
+        </Reveal>
+        <Reveal className="lg:col-span-8">
+          <div className="border-t border-slate-200">
+            {items.map((it) => (
+              <details key={it.q} className="group border-b border-slate-200">
+                <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-6 py-5 text-base font-medium text-slate-900">
+                  <span>{it.q}</span>
+                  <span
+                    aria-hidden
+                    className="relative h-4 w-4 shrink-0 text-indigo-500"
+                  >
+                    <span className="absolute left-0 top-1/2 h-[1.5px] w-4 -translate-y-1/2 bg-current" />
+                    <span className="absolute left-1/2 top-0 h-4 w-[1.5px] -translate-x-1/2 bg-current transition-opacity group-open:opacity-0" />
+                  </span>
+                </summary>
+                <div className="measure pb-6 text-sm text-slate-600">{it.a}</div>
+              </details>
+            ))}
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -88,19 +93,24 @@ function Group({ title, items }: { title: string; items: Item[] }) {
 
 export default function FaqPage() {
   return (
-    <div className="space-y-12">
-      <section className="pt-10 text-center">
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900">
-          Frequently asked questions
-        </h1>
-        <p className="mt-5 text-lg text-slate-600 max-w-2xl mx-auto">
-          What LotStudio AI does, how vehicle integrity works, and how exports come back.
-        </p>
+    <div className="bg-white pb-16 md:pb-24">
+      <section className="section-sm pt-16 md:pt-28">
+        <div className="shell">
+          <Reveal className="max-w-3xl">
+            <span className="eyebrow">Support</span>
+            <h1 className="h1 mt-5 font-display font-semibold tracking-tight text-slate-900">
+              Frequently asked questions
+            </h1>
+            <p className="measure mt-6 text-lg text-slate-600">
+              What LotStudio AI does, how vehicle integrity works, and how exports come back.
+            </p>
+          </Reveal>
+        </div>
       </section>
 
-      <Group title="Product" items={PRODUCT} />
-      <Group title="Vehicle integrity" items={INTEGRITY} />
-      <Group title="Operations" items={OPERATIONS} />
+      <Group eyebrow="What it does" title="Product" items={PRODUCT} />
+      <Group eyebrow="Guarantees" title="Vehicle integrity" items={INTEGRITY} />
+      <Group eyebrow="Day to day" title="Operations" items={OPERATIONS} />
     </div>
   );
 }

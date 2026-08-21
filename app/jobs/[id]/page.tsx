@@ -192,7 +192,7 @@ export default function JobDetailPage() {
   }
   if (error || !job) {
     return (
-      <div className="p-6 space-y-3">
+      <div className="shell space-y-3 py-10">
         <div className="text-sm text-red-600">{error ?? 'Job not available.'}</div>
         <Link href="/dashboard" className="text-sm text-indigo-700 hover:underline">
           ← Back to dashboard
@@ -208,9 +208,9 @@ export default function JobDetailPage() {
   const outputReady = !!(job.original_url && job.output_url);
 
   return (
-    <div className="pb-16">
+    <div className="shell pb-16">
       {/* Sticky top bar */}
-      <div className="sticky top-0 z-20 -mx-6 px-6 py-3 border-b border-slate-200 bg-white/95 backdrop-blur flex items-center justify-between">
+      <div className="sticky top-14 md:top-16 z-20 -mx-5 px-5 md:-mx-10 md:px-10 py-3 border-b border-slate-200 bg-white flex items-center justify-between">
         <div className="flex items-center gap-4 min-w-0">
           <Link
             href="/dashboard"

@@ -56,7 +56,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-16">
+    <div className="mx-auto max-w-md px-5 py-16 md:py-24">
       <h1 className="text-2xl font-semibold mb-2">Sign in</h1>
       <p className="text-slate-600 mb-6 text-sm">
         Access is invite-only. Sign in with your email and password, or request a one-time link.
@@ -160,6 +160,6 @@ export default function LoginPage() {
           )}
         </>
       )}
-    </main>
+    </div>
   );
 }

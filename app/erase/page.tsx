@@ -56,7 +56,7 @@ export default function ErasePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="shell space-y-6 py-10">
       <header>
         <h1 className="text-2xl font-semibold text-slate-900">Magic Eraser</h1>
         <p className="mt-1 text-sm text-slate-500 max-w-2xl">

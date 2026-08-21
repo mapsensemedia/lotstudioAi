@@ -2,7 +2,203 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------------------------------------------------------------
+   Design tokens — existing brand families only.
+   Neutral surface : slate-50 / white  (dominant ~70%)
+   Primary         : indigo-700        (headings, bands, primary CTA)
+   Primary tint    : indigo-50         (card fills, alternating bands)
+   Accent          : indigo-500        (eyebrows, icon strokes, numerals)
+   --------------------------------------------------------------- */
+:root {
+  --surface: 248 250 252;      /* slate-50  */
+  --surface-raised: 255 255 255;
+  --primary: 67 56 202;        /* indigo-700 */
+  --primary-strong: 55 48 163; /* indigo-800 */
+  --primary-tint: 238 242 255; /* indigo-50 */
+  --accent: 99 102 241;        /* indigo-500 */
+  --ink: 15 23 42;             /* slate-900 */
+  --ink-muted: 71 85 105;      /* slate-600 — raised contrast vs slate-400/500 */
+  --hairline: 226 232 240;     /* slate-200 */
+}
+
 html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+@media (max-width: 767px) {
+  body { font-size: 16px; }
+}
+
+/* Headings are always Montserrat, 500–600, tight leading. */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+h1 { line-height: 1.15; }
+
+@layer components {
+  /* Content shell — 1440px max, full-bleed sections opt out. */
+  .shell {
+    @apply mx-auto w-full max-w-shell px-5 md:px-10;
+  }
+
+  /* Vertical rhythm: 64px mobile / 120px desktop. */
+  .section {
+    @apply py-16 md:py-[120px];
+  }
+  .section-sm {
+    @apply py-12 md:py-20;
+  }
+
+  .eyebrow {
+    @apply block font-sans font-semibold uppercase text-indigo-500;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+  }
+
+  .h1 {
+    font-size: clamp(2rem, 8vw, 2.75rem);
+  }
+  @media (min-width: 768px) {
+    .h1 {
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+    }
+  }
+  .h2 {
+    font-size: clamp(1.6rem, 4vw, 2.25rem);
+  }
+  .h3 {
+    @apply text-lg md:text-xl;
+  }
+
+  .measure {
+    @apply max-w-measure;
+  }
+
+  .hairline {
+    @apply border-t border-slate-200;
+  }
+
+  /* Buttons -------------------------------------------------- */
+  .btn {
+    @apply inline-flex items-center justify-center font-sans font-semibold uppercase;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    padding: 14px 28px;
+    min-height: 44px;
+    border-radius: 0;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .btn-primary {
+    @apply btn bg-indigo-700 text-white shadow-card;
+  }
+  .btn-primary:hover {
+    @apply bg-indigo-800 shadow-card-hover;
+  }
+  .btn-secondary {
+    @apply btn border border-slate-300 bg-transparent text-slate-900;
+  }
+  .btn-secondary:hover {
+    @apply border-indigo-700 text-indigo-700 shadow-card;
+  }
+  .btn-on-dark {
+    @apply btn bg-white text-indigo-700;
+  }
+  .btn-on-dark:hover {
+    @apply bg-indigo-50 shadow-card-hover;
+  }
+  .btn-sm {
+    padding: 11px 20px;
+    font-size: 13px;
+  }
+  /* Compact header CTA — stays on one line down to 320px. */
+  .btn-compact {
+    padding: 12px 10px;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+  @media (min-width: 360px) {
+    .btn-compact {
+      padding: 12px 14px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+  }
+  @media (min-width: 768px) {
+    .btn-compact {
+      padding: 11px 20px;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+    }
+  }
+
+  /* Cards ---------------------------------------------------- */
+  .card {
+    @apply bg-white border border-slate-200 shadow-card;
+  }
+
+  /* Form controls — 48px min height at 16px to stop iOS zoom. */
+  .field {
+    @apply w-full border border-slate-300 bg-white text-slate-900;
+    font-size: 16px;
+    line-height: 1.5;
+    padding: 12px 14px;
+    min-height: 48px;
+    border-radius: 0;
+  }
+  .field:focus {
+    @apply border-indigo-700 outline-none ring-1 ring-indigo-700;
+  }
+  .field-label {
+    @apply block text-sm font-medium text-slate-700 mb-2;
+  }
+}
+
+@layer utilities {
+  /* Full-bleed escape from any centred container. */
+  .bleed {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    max-width: 100vw;
+  }
+
+  /* Horizontal snap rails for mobile card rows. */
+  .snap-rail {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .snap-rail::-webkit-scrollbar { display: none; }
+  .snap-item { scroll-snap-align: start; }
+}
+
+/* Motion: fade-and-rise on section entry, 16px / 400ms. */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 400ms ease-out, transform 400ms ease-out;
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .marquee-track { animation: none !important; }
 }
