@@ -3,9 +3,24 @@ import Reveal from '@/components/Reveal';
 import TrustBand from '@/components/TrustBand';
 
 const SAMPLES = [
-  { caption: 'SUV → Studio White', after: 'Studio White' },
-  { caption: 'Sedan → Showroom', after: 'Showroom' },
-  { caption: 'Truck → Outdoor Lot', after: 'Outdoor Lot' },
+  {
+    caption: 'SUV → Studio White',
+    after: 'Studio White',
+    slug: 'suv',
+    alt: 'Black Audi Q8 SUV, photographed side-on',
+  },
+  {
+    caption: 'Sedan → Showroom',
+    after: 'Showroom',
+    slug: 'sedan',
+    alt: 'White Nissan Sentra SR, photographed from the rear',
+  },
+  {
+    caption: 'Truck → Outdoor Lot',
+    after: 'Outdoor Lot',
+    slug: 'truck',
+    alt: 'Blue Ram 1500 crew cab, photographed from the front three-quarter',
+  },
 ];
 
 const FEATURES = [
@@ -46,24 +61,32 @@ const STEPS = [
   { n: '04', title: 'Export', body: 'Download a ZIP with audit metadata included.' },
 ];
 
-function Placeholder({ kind, label }: { kind: 'before' | 'after'; label: string }) {
-  // TODO: replace with client photography.
-  if (kind === 'before') {
-    return (
-      <div className="relative flex aspect-[4/3] flex-col items-center justify-center overflow-hidden bg-slate-200 text-slate-600">
-        <span className="relative text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
-          {label}
-        </span>
-        <span className="relative mt-1 text-[11px] text-slate-500">Before</span>
-      </div>
-    );
-  }
+function SampleImage({
+  slug,
+  kind,
+  alt,
+}: {
+  slug: string;
+  kind: 'before' | 'after';
+  alt: string;
+}) {
+  const base = `/samples/${slug}-${kind}`;
   return (
-    <div className="relative flex aspect-[4/3] flex-col items-center justify-center overflow-hidden bg-white ring-1 ring-slate-200">
-      <span className="relative text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">
-        {label}
+    <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+      <img
+        src={`${base}.webp`}
+        srcSet={`${base}-640.webp 640w, ${base}.webp 1024w`}
+        sizes="(min-width: 768px) 22vw, 38vw"
+        alt={`${alt} — ${kind === 'before' ? 'original lot photo' : 'studio background'}`}
+        width={1024}
+        height={768}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover"
+      />
+      <span className="absolute bottom-0 left-0 bg-white/90 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">
+        {kind === 'before' ? 'Before' : 'After'}
       </span>
-      <span className="relative mt-1 text-[11px] text-indigo-500">After</span>
     </div>
   );
 }
@@ -138,8 +161,8 @@ export default function HomePage() {
                   className="snap-item card flex w-[78vw] shrink-0 flex-col p-5 md:w-auto md:p-6"
                 >
                   <div className="grid grid-cols-2 gap-2">
-                    <Placeholder kind="before" label="Lot photo" />
-                    <Placeholder kind="after" label="Studio background" />
+                    <SampleImage slug={s.slug} kind="before" alt={s.alt} />
+                    <SampleImage slug={s.slug} kind="after" alt={s.alt} />
                   </div>
                   <figcaption className="mt-5 text-sm text-slate-600">{s.caption}</figcaption>
                 </figure>
