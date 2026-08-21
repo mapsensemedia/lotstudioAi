@@ -95,7 +95,7 @@ export default function JobCard({
 
   return (
     <div
-      className={`relative rounded-lg border border-slate-200 bg-white overflow-hidden flex flex-col shadow-sm transition ${
+      className={`relative flex flex-col overflow-hidden border border-slate-200 bg-white shadow-card transition ${
         rejected ? 'opacity-60' : ''
       }`}
     >
@@ -103,7 +103,7 @@ export default function JobCard({
         onClick={handleDelete}
         disabled={busy}
         aria-label="Delete job"
-        className="absolute top-2 right-2 z-10 rounded-md bg-white/90 ring-1 ring-slate-200 p-1.5 text-slate-500 hover:text-red-600 hover:bg-white shadow-sm disabled:opacity-40"
+        className="absolute right-0 top-0 z-10 bg-white/90 p-2 text-slate-600 ring-1 ring-slate-200 transition hover:bg-white hover:text-red-600 disabled:opacity-40"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -138,7 +138,7 @@ export default function JobCard({
             className={`h-full w-full object-cover ${job.status === 'done' ? '' : 'opacity-70'}`}
           />
         ) : (
-          <div className="text-slate-400 text-sm">No preview</div>
+          <div className="text-sm text-slate-500">No preview</div>
         )}
         {(job.status === 'queued' || job.status === 'processing') && (
           <>
@@ -155,19 +155,19 @@ export default function JobCard({
         )}
       </div>
 
-      <div className="p-3 flex-1 flex flex-col gap-2">
+      <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2">
           <span
-            className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium capitalize ${statusStyles[job.status]}`}
+            className={`inline-block px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${statusStyles[job.status]}`}
           >
             {job.status}
           </span>
           {rejected ? (
-            <span className="inline-block rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">
+            <span className="inline-block border border-red-200 bg-red-50 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-red-700">
               Rejected
             </span>
           ) : (
-            <span className="inline-block rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">
+            <span className="inline-block border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-700">
               {presetLabel}
             </span>
           )}
@@ -177,12 +177,12 @@ export default function JobCard({
           <div className="text-xs text-red-600 line-clamp-2">{job.error}</div>
         )}
 
-        <div className="mt-auto pt-2 grid grid-cols-2 gap-2">
+        <div className="mt-auto grid grid-cols-2 gap-2 pt-3">
           <div className="flex items-stretch gap-1">
             <button
               onClick={() => setOpen(true)}
               disabled={!job.original_url}
-              className="flex-1 rounded border border-slate-300 px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+              className="flex-1 border border-slate-300 px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-700 transition hover:bg-slate-50 disabled:opacity-40"
             >
               View
             </button>
@@ -190,7 +190,7 @@ export default function JobCard({
               href={`/jobs/${job.id}`}
               aria-label="Open job detail page"
               title="Open detail page"
-              className="rounded border border-slate-300 px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center"
+              className="flex items-center border border-slate-300 px-2 py-2 text-slate-700 transition hover:bg-slate-50"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -209,14 +209,14 @@ export default function JobCard({
           </div>
           <a
             href={`/api/jobs/${job.id}/download`}
-            className={`rounded border border-slate-300 px-2 py-1.5 text-xs font-medium text-slate-700 text-center hover:bg-slate-50 ${done ? '' : 'pointer-events-none opacity-40'}`}
+            className={`border border-slate-300 px-2 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-700 transition hover:bg-slate-50 ${done ? '' : 'pointer-events-none opacity-40'}`}
           >
             Download
           </a>
           <button
             onClick={() => action('approve')}
             disabled={!done || busy}
-            className={`rounded px-2 py-1.5 text-xs font-medium disabled:opacity-40 ${
+            className={`px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] transition disabled:opacity-40 ${
               approved
                 ? 'border-2 border-emerald-600 text-emerald-700 bg-emerald-50'
                 : 'border border-emerald-600 text-emerald-700 hover:bg-emerald-50'
@@ -227,7 +227,7 @@ export default function JobCard({
           <button
             onClick={() => action('reject')}
             disabled={!done || busy}
-            className={`rounded px-2 py-1.5 text-xs font-medium disabled:opacity-40 ${
+            className={`px-2 py-2 text-[11px] font-semibold uppercase tracking-[0.08em] transition disabled:opacity-40 ${
               rejected
                 ? 'border-2 border-red-600 text-red-700 bg-red-50'
                 : 'border border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -243,7 +243,7 @@ export default function JobCard({
           <BeforeAfter beforeUrl={job.original_url} afterUrl={job.output_url} shotType={job.shot_type} />
         ) : job.original_url ? (
           <div className="space-y-2">
-            <img src={job.original_url} alt="Original" className="w-full rounded" />
+            <img src={job.original_url} alt="Original" className="w-full" />
             <p className="text-sm text-slate-500">
               Still working — the new studio background will appear here when processing completes.
             </p>

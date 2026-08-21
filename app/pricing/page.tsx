@@ -59,6 +59,13 @@ const COMPARE_ROWS: { feature: string; values: [string, string, string] }[] = [
   { feature: 'Support', values: ['Email', 'Email + chat', 'Dedicated'] },
 ];
 
+const INCLUDED = [
+  { title: 'Per-image audit', body: 'Every export carries metadata verifying the vehicle pixels match your source photo.' },
+  { title: 'Review before export', body: 'Approve or reject each result in the grid. Rejected results do not count toward your total.' },
+  { title: 'ZIP delivery', body: 'One archive per export, named to match your source files, with the audit manifest included.' },
+  { title: 'No vehicle edits', body: 'Badges, wheels, paint, and trim are never altered. Only the background is replaced.' },
+];
+
 const FAQS = [
   {
     q: 'What counts as an image?',
@@ -158,6 +165,28 @@ export default function PricingPage() {
         </div>
       </section>
 
+      {/* Included in every plan — hairline grid. */}
+      <section className="section-sm bg-white">
+        <div className="shell">
+          <Reveal className="max-w-2xl">
+            <span className="eyebrow">Every plan</span>
+            <h2 className="h2 mt-4 font-display text-slate-900">Included at every tier</h2>
+          </Reveal>
+          <Reveal className="mt-10 md:mt-14">
+            <dl className="grid border-t border-slate-200 sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-4">
+              {INCLUDED.map((item) => (
+                <div key={item.title} className="border-b border-slate-200 py-6">
+                  <dt className="font-display text-base font-semibold text-slate-900">
+                    {item.title}
+                  </dt>
+                  <dd className="mt-2 text-sm text-slate-600">{item.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </section>
+
       {/* Compare plans — tinted band. */}
       <section className="section bg-indigo-50">
         <div className="shell">
@@ -218,6 +247,24 @@ export default function PricingPage() {
                 </div>
               ))}
             </dl>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Closing CTA — full-bleed primary band. */}
+      <section className="section bg-indigo-700 text-white">
+        <div className="shell">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <span className="eyebrow text-indigo-200">Next step</span>
+            <h2 className="h2 mt-4 font-display text-white">Not sure which plan fits?</h2>
+            <p className="mx-auto mt-4 max-w-measure text-indigo-100">
+              Tell us how many photos your lot shoots in a month and we will size it with you.
+            </p>
+            <div className="mt-10">
+              <Link href="/contact" className="btn-on-dark">
+                Talk to sales
+              </Link>
+            </div>
           </Reveal>
         </div>
       </section>

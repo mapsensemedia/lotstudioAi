@@ -187,31 +187,52 @@ export default function DashboardPage() {
   }, [jobs, filter]);
 
   return (
-    <div className="shell space-y-6 py-10 pb-24">
-      {/* Stats strip */}
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        {[
-          { label: 'Total', value: stats.total },
-          { label: 'Processing', value: stats.processing },
-          { label: 'Approved', value: stats.approved },
-          { label: 'Rejected', value: stats.rejected },
-        ].map((tile) => (
-          <div
-            key={tile.label}
-            className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
-          >
-            <div className="text-2xl font-semibold text-slate-900">{tile.value}</div>
-            <div className="text-xs uppercase tracking-wide text-slate-500 mt-1">
-              {tile.label}
+    <div className="shell space-y-10 py-10 pb-28 md:py-14">
+      <header>
+        <span className="eyebrow">Workspace</span>
+        <h1 className="h2 mt-3 font-display font-semibold tracking-tight text-slate-900">
+          Inventory dashboard
+        </h1>
+      </header>
+
+      {/* Stats strip — equal cells split by 1px hairlines. */}
+      <section className="border-y border-slate-200">
+        <dl className="grid grid-cols-2 sm:grid-cols-4">
+          {[
+            { label: 'Total', value: stats.total },
+            { label: 'Processing', value: stats.processing },
+            { label: 'Approved', value: stats.approved },
+            { label: 'Rejected', value: stats.rejected },
+          ].map((tile, i) => (
+            <div
+              key={tile.label}
+              className={`py-6 ${i % 2 === 1 ? 'border-l border-slate-200 pl-6' : ''} ${
+                i > 1 ? 'border-t border-slate-200 sm:border-t-0' : ''
+              } ${i > 0 ? 'sm:border-l sm:border-slate-200 sm:pl-6' : ''} ${
+                i < 3 ? 'sm:pr-6' : ''
+              }`}
+            >
+              <dt className="sr-only">{tile.label}</dt>
+              <dd>
+                <div className="font-display text-3xl font-semibold leading-none text-slate-900">
+                  {tile.value}
+                </div>
+                <div className="mt-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
+                  {tile.label}
+                </div>
+              </dd>
             </div>
-          </div>
-        ))}
+          ))}
+        </dl>
       </section>
 
       {/* Upload panel */}
-      <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-900">Upload inventory photos</h2>
-        <p className="text-sm text-slate-500 mt-1">
+      <section className="card p-6 md:p-8">
+        <span className="eyebrow">Upload</span>
+        <h2 className="h3 mt-3 font-display font-semibold text-slate-900">
+          Upload inventory photos
+        </h2>
+        <p className="measure mt-3 text-sm text-slate-600">
           Replace the background — your vehicle pixels stay untouched. JPG or PNG, up to 25MB
           per file.
         </p>
@@ -228,19 +249,19 @@ export default function DashboardPage() {
             addFiles(e.dataTransfer.files);
           }}
           onClick={() => fileInputRef.current?.click()}
-          className={`mt-4 rounded-lg border-2 border-dashed p-10 text-center cursor-pointer transition ${
+          className={`mt-6 cursor-pointer border border-dashed p-12 text-center transition ${
             dragOver
-              ? 'border-indigo-500 bg-indigo-50'
-              : 'border-slate-300 bg-slate-50 hover:bg-slate-100'
+              ? 'border-indigo-700 bg-indigo-50'
+              : 'border-slate-300 bg-slate-50 hover:border-slate-400 hover:bg-slate-100'
           }`}
         >
-          <div className="mx-auto h-10 w-10 text-slate-400">
+          <div className="mx-auto h-8 w-8 text-indigo-500">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.6"
+              strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
@@ -250,10 +271,10 @@ export default function DashboardPage() {
               <path d="M16 16l-4-4-4 4" />
             </svg>
           </div>
-          <p className="mt-3 text-sm font-medium text-slate-700">
+          <p className="mt-5 text-sm font-medium text-slate-800">
             Drag and drop images here, or click to browse
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-slate-600">
             Showroom-ready backgrounds applied automatically.
           </p>
           <input
@@ -272,7 +293,7 @@ export default function DashboardPage() {
             {files.map((f, i) => (
               <div
                 key={`${f.name}-${i}`}
-                className="group relative rounded-md overflow-hidden border border-slate-200 bg-slate-100 aspect-[4/3]"
+                className="group relative aspect-[4/3] overflow-hidden border border-slate-200 bg-slate-100"
               >
                 <img
                   src={previews[i]}
@@ -289,7 +310,7 @@ export default function DashboardPage() {
                   onClick={() => removeFile(i)}
                   disabled={uploading}
                   aria-label="Remove file"
-                  className="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-slate-900/70 text-white text-xs leading-none opacity-0 group-hover:opacity-100 transition disabled:opacity-0"
+                  className="absolute right-0 top-0 h-7 w-7 bg-slate-900/80 text-xs leading-none text-white opacity-0 transition group-hover:opacity-100 disabled:opacity-0"
                 >
                   ×
                 </button>
@@ -302,10 +323,8 @@ export default function DashboardPage() {
         )}
 
         <div className="mt-4">
-          <div className="text-sm text-slate-600 mb-2">
-            Photo type — applied to every photo in this upload
-          </div>
-          <div className="inline-flex rounded-lg border border-slate-300 bg-slate-50 p-1 text-sm">
+          <div className="eyebrow mb-3">Photo type — applied to every photo in this upload</div>
+          <div className="inline-flex flex-wrap border border-slate-300 bg-white text-sm">
             {([
               { v: 'exterior', label: 'Exterior', sub: 'Replace background' },
               { v: 'interior', label: 'Interior', sub: 'Clean distractions only' },
@@ -318,14 +337,14 @@ export default function DashboardPage() {
                   key={opt.v}
                   type="button"
                   onClick={() => setShotType(opt.v)}
-                  className={`rounded-md px-4 py-2 text-left transition ${
+                  className={`min-h-[48px] px-5 py-3 text-left transition ${
                     active
-                      ? 'bg-indigo-600 text-white shadow-sm'
-                      : 'text-slate-700 hover:bg-white'
+                      ? 'bg-indigo-700 text-white'
+                      : 'text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   <div className="font-medium">{opt.label}</div>
-                  <div className={`text-[11px] ${active ? 'text-indigo-100' : 'text-slate-500'}`}>
+                  <div className={`text-[11px] ${active ? 'text-indigo-100' : 'text-slate-600'}`}>
                     {opt.sub}
                   </div>
                 </button>
@@ -333,25 +352,25 @@ export default function DashboardPage() {
             })}
           </div>
           {shotType === 'interior_white' && (
-            <p className="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1 inline-block">
+            <p className="measure mt-3 border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
               Interior — white background — the cabin is left intact; only what is visible outside through the windows and windshield is replaced with a clean white background.
             </p>
           )}
           {(shotType === 'interior' || shotType === 'detail') && (
-            <p className="mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1 inline-block">
+            <p className="measure mt-3 border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
               {shotType === 'interior' ? 'Interior mode' : 'Detail mode'} — the vehicle and surroundings will be left intact; only distractions are cleaned up. No background is replaced.
             </p>
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-end gap-3">
+        <div className="mt-6 flex flex-wrap items-end gap-4">
           {shotType === 'exterior' && (
-            <label className="text-sm">
-              <span className="block text-slate-600 mb-1">Studio background</span>
+            <label className="block">
+              <span className="eyebrow mb-2">Studio background</span>
               <select
                 value={preset}
                 onChange={(e) => setPreset(e.target.value)}
-                className="rounded-md border border-slate-300 px-3 py-2 bg-white"
+                className="field w-auto min-w-[14rem]"
               >
                 {PRESETS.map((p) => (
                   <option key={p.value} value={p.value}>
@@ -364,7 +383,7 @@ export default function DashboardPage() {
           <button
             onClick={handleUpload}
             disabled={uploading || files.length === 0}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-40"
+            className="btn-primary btn-sm disabled:opacity-40"
           >
             {uploading ? 'Uploading…' : `Upload ${files.length || ''}`.trim()}
           </button>
@@ -374,18 +393,18 @@ export default function DashboardPage() {
 
       {/* Filter tabs */}
       <section>
-        <div className="flex items-center justify-between border-b border-slate-200">
-          <div className="flex gap-1">
+        <div className="flex items-center justify-between gap-4 border-b border-slate-200">
+          <div className="snap-rail -mx-1 flex gap-1 overflow-x-auto px-1">
             {FILTERS.map((f) => {
               const active = filter === f.value;
               return (
                 <button
                   key={f.value}
                   onClick={() => setFilter(f.value)}
-                  className={`px-4 py-2 text-sm font-medium -mb-px border-b-2 transition ${
+                  className={`-mb-px min-h-[44px] shrink-0 whitespace-nowrap border-b-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition md:px-4 ${
                     active
-                      ? 'border-indigo-600 text-indigo-700'
-                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                      ? 'border-indigo-700 text-indigo-700'
+                      : 'border-transparent text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   {f.label}
@@ -395,23 +414,23 @@ export default function DashboardPage() {
           </div>
           <button
             onClick={fetchJobs}
-            className="text-xs text-slate-500 hover:text-slate-900 pb-2"
+            className="shrink-0 whitespace-nowrap pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600 transition-colors hover:text-slate-900"
           >
             Refresh
           </button>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-8">
           {jobsLoading ? (
-            <div className="text-sm text-slate-500">Loading jobs…</div>
+            <div className="text-sm text-slate-600">Loading jobs…</div>
           ) : jobsError ? (
             <div className="text-sm text-red-600">Couldn’t load jobs: {jobsError}</div>
           ) : filtered.length === 0 ? (
-            <div className="rounded-md border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">
+            <div className="border border-dashed border-slate-300 p-16 text-center text-sm text-slate-600">
               {EMPTY_COPY[filter]}
             </div>
           ) : (
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((job) => (
                 <JobCard key={job.id} job={job} onChange={fetchJobs} />
               ))}

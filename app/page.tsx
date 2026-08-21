@@ -54,6 +54,31 @@ const FEATURES = [
   },
 ];
 
+const STATS = [
+  { value: '4', label: 'Dealership brands running LotStudio AI' },
+  { value: '100%', label: 'Of vehicle pixels preserved per export audit' },
+  { value: 'Seconds', label: 'Per image on most batches' },
+  { value: 'Every export', label: 'Ships with per-image audit metadata' },
+];
+
+const PRESETS = [
+  { name: 'Studio White', body: 'A clean white sweep with a soft contact shadow.' },
+  { name: 'Studio Gray', body: 'Neutral grey seamless for darker inventory.' },
+  { name: 'Showroom', body: 'Polished floor and diffused overhead light.' },
+  { name: 'Outdoor Lot', body: 'An even, uncluttered forecourt setting.' },
+  { name: 'Luxury Showroom', body: 'Photoreal scene for premium listings.' },
+  { name: 'Marble Luxury', body: 'Photoreal scene with a stone floor finish.' },
+];
+
+const UNTOUCHED = [
+  'Badges, emblems, and model names',
+  'Wheels, tires, and ride height',
+  'Paint, body panels, and trim',
+  'License plates and dealer stickers',
+  'Headlights, taillights, and mirrors',
+  'The stance and framing you shot',
+];
+
 const STEPS = [
   { n: '01', title: 'Upload', body: 'Drag in your lot photos — JPG or PNG.' },
   { n: '02', title: 'Pick background', body: 'Choose a studio backdrop preset per batch.' },
@@ -166,6 +191,36 @@ export default function HomePage() {
       {/* TRUST BAND */}
       <TrustBand />
 
+      {/* STATS STRIP — equal cells split by 1px vertical hairlines. */}
+      <section className="border-b border-slate-200 bg-white">
+        <div className="shell">
+          <Reveal>
+            <dl className="grid grid-cols-2 lg:grid-cols-4">
+              {STATS.map((stat, i) => (
+                <div
+                  key={stat.label}
+                  className={`px-5 py-10 md:py-14 ${i % 2 === 1 ? 'border-l border-slate-200' : ''} ${
+                    i > 1 ? 'border-t border-slate-200 lg:border-t-0' : ''
+                  } ${i > 0 ? 'lg:border-l lg:border-slate-200' : ''} ${
+                    i === 0 ? 'lg:pr-8' : i === STATS.length - 1 ? 'lg:pl-8' : 'lg:px-8'
+                  }`}
+                >
+                  <dt className="sr-only">{stat.label}</dt>
+                  <dd>
+                    <div className="font-display text-2xl font-semibold leading-none text-slate-900 md:text-4xl">
+                      {stat.value}
+                    </div>
+                    <div className="mt-4 text-[11px] font-semibold uppercase leading-relaxed tracking-[0.12em] text-slate-600">
+                      {stat.label}
+                    </div>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </section>
+
       {/* Sample gallery — card row, horizontal snap rail on mobile. */}
       <section className="section bg-white">
         <div className="shell">
@@ -197,8 +252,34 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Features — tinted full-bleed band, single centred column head + grid. */}
+      {/* BACKGROUND PRESETS — tinted band, grid. */}
       <section className="section bg-indigo-50">
+        <div className="shell">
+          <Reveal className="max-w-2xl">
+            <span className="eyebrow">Backgrounds</span>
+            <h2 className="h2 mt-4 font-display text-slate-900">Pick the backdrop per batch</h2>
+            <p className="measure mt-4 text-slate-600">
+              Every preset is applied behind and around the vehicle. The car itself is the one
+              you photographed.
+            </p>
+          </Reveal>
+          <Reveal className="mt-12 md:mt-16">
+            <dl className="grid border-t border-slate-200 sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-3">
+              {PRESETS.map((preset) => (
+                <div key={preset.name} className="border-b border-slate-200 py-6">
+                  <dt className="font-display text-base font-semibold text-slate-900">
+                    {preset.name}
+                  </dt>
+                  <dd className="mt-2 text-sm text-slate-600">{preset.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Features — white band, single centred column head + grid. */}
+      <section className="section bg-white">
         <div className="shell">
           <Reveal className="mx-auto max-w-2xl text-center">
             <span className="eyebrow">Capabilities</span>
@@ -232,6 +313,48 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* VEHICLE INTEGRITY — tinted band, two-column hairline list. */}
+      <section className="section bg-indigo-50">
+        <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <Reveal className="lg:col-span-4">
+            <span className="eyebrow">Vehicle integrity</span>
+            <h2 className="h2 mt-4 font-display text-slate-900">What stays untouched</h2>
+            <p className="measure mt-4 text-slate-600">
+              The background is the only thing that changes. Every export carries the audit that
+              proves it.
+            </p>
+            <div className="mt-8">
+              <Link href="/faq" className="btn-secondary btn-sm">
+                Read the FAQ
+              </Link>
+            </div>
+          </Reveal>
+          <Reveal className="lg:col-span-8">
+            <ul className="grid border-t border-slate-200 sm:grid-cols-2 sm:gap-x-12">
+              {UNTOUCHED.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-4 border-b border-slate-200 py-5 text-sm text-slate-700"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-indigo-500"
+                  >
+                    <path d="M5 12l4 4L19 7" />
+                  </svg>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </Reveal>
         </div>
       </section>

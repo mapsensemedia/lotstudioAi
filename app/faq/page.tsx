@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 
 type Item = { q: string; a: string };
@@ -93,7 +94,7 @@ function Group({ title, items, eyebrow }: { title: string; items: Item[]; eyebro
 
 export default function FaqPage() {
   return (
-    <div className="bg-white pb-16 md:pb-24">
+    <div className="bg-white">
       <section className="section-sm pt-16 md:pt-28">
         <div className="shell">
           <Reveal className="max-w-3xl">
@@ -111,6 +112,24 @@ export default function FaqPage() {
       <Group eyebrow="What it does" title="Product" items={PRODUCT} />
       <Group eyebrow="Guarantees" title="Vehicle integrity" items={INTEGRITY} />
       <Group eyebrow="Day to day" title="Operations" items={OPERATIONS} />
+
+      {/* Closing CTA — full-bleed primary band. */}
+      <section className="section mt-8 bg-indigo-700 text-white">
+        <div className="shell">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <span className="eyebrow text-indigo-200">Still stuck?</span>
+            <h2 className="h2 mt-4 font-display text-white">Ask us directly</h2>
+            <p className="mx-auto mt-4 max-w-measure text-indigo-100">
+              If your question is not here, send it over. We reply within one business day.
+            </p>
+            <div className="mt-10">
+              <Link href="/contact" className="btn-on-dark">
+                Contact us
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
     </div>
   );
 }

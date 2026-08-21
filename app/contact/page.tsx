@@ -4,6 +4,12 @@ import { useState } from 'react';
 import { useToast } from '@/components/Toast';
 import Reveal from '@/components/Reveal';
 
+const NEXT_STEPS = [
+  { n: '01', title: 'We read it', body: 'Your note goes straight to the team that runs the product.' },
+  { n: '02', title: 'We reply', body: 'Within one business day, Mon–Fri, 9am–6pm CT.' },
+  { n: '03', title: 'We size it', body: 'If it is a volume question, we work out the right plan with you.' },
+];
+
 export default function ContactPage() {
   const { toast } = useToast();
   const [submitting, setSubmitting] = useState(false);
@@ -45,7 +51,7 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="section-sm pb-16 md:pb-24">
+      <section className="section-sm">
         <div className="shell grid gap-10 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-7">
             <form onSubmit={handleSubmit} className="card space-y-6 p-6 md:p-10">
@@ -117,6 +123,31 @@ export default function ContactPage() {
                 </div>
               </div>
             </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* What happens next — tinted band, compact process grid. */}
+      <section className="section bg-indigo-50">
+        <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <Reveal className="lg:col-span-4">
+            <span className="eyebrow">After you send</span>
+            <h2 className="h2 mt-4 font-display text-slate-900">What happens next</h2>
+          </Reveal>
+          <Reveal className="lg:col-span-8">
+            <ol className="grid gap-x-12 gap-y-10 sm:grid-cols-3">
+              {NEXT_STEPS.map((step) => (
+                <li key={step.n}>
+                  <div className="font-display text-4xl font-medium leading-none text-indigo-500">
+                    {step.n}
+                  </div>
+                  <div className="mt-4 font-display text-lg font-semibold text-slate-900">
+                    {step.title}
+                  </div>
+                  <p className="mt-2 text-sm text-slate-600">{step.body}</p>
+                </li>
+              ))}
+            </ol>
           </Reveal>
         </div>
       </section>

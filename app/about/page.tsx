@@ -1,10 +1,30 @@
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
+import TrustBand from '@/components/TrustBand';
 
 const STATS = [
   { value: '100%', label: 'of vehicle pixels preserved per export audit' },
   { value: 'Seconds', label: 'to swap in a studio backdrop' },
   { value: 'Bulk-ready', label: 'exports with per-image audit metadata' },
+];
+
+const CLIENTS = [
+  {
+    name: 'Mainland Motors Surrey',
+    body: 'Daily inventory shot on the lot, exported with the dealer plate frame left as photographed.',
+  },
+  {
+    name: 'Mainland Motors Abbotsford',
+    body: 'Second rooftop running the same presets, so both stores list against one look.',
+  },
+  {
+    name: 'EV Studio',
+    body: 'Studio backdrops for an all-electric line-up, with plate-frame branding neutralized on export.',
+  },
+  {
+    name: 'Shift to Drive',
+    body: 'Bulk batches reviewed and approved in the grid before the ZIP goes to the listing site.',
+  },
 ];
 
 const PROMISES = [
@@ -66,6 +86,35 @@ export default function AboutPage() {
           </Reveal>
         </div>
       </section>
+
+      {/* WHO WE WORK WITH */}
+      <section className="section bg-white">
+        <div className="shell">
+          <Reveal className="max-w-2xl">
+            <span className="eyebrow">Who we work with</span>
+            <h2 className="h2 mt-4 font-display text-slate-900">
+              Dealerships running LotStudio AI
+            </h2>
+            <p className="measure mt-4 text-slate-600">
+              Single rooftops and multi-store groups using the same presets across every listing.
+            </p>
+          </Reveal>
+          <Reveal className="mt-12 md:mt-16">
+            <dl className="grid border-t border-slate-200 sm:grid-cols-2 sm:gap-x-12">
+              {CLIENTS.map((client) => (
+                <div key={client.name} className="border-b border-slate-200 py-6">
+                  <dt className="font-display text-base font-semibold text-slate-900">
+                    {client.name}
+                  </dt>
+                  <dd className="mt-2 text-sm text-slate-600">{client.body}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </section>
+
+      <TrustBand />
 
       {/* Why we built it — asymmetric split. */}
       <section className="section bg-white">
