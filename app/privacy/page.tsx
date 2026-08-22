@@ -13,8 +13,14 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          [COMPANY LEGAL NAME] operates LotStudio AI. For questions about this policy or about
-          data we hold, contact privacy@lotstudio.ai, or write to [REGISTERED ADDRESS].
+          MAP SENSE MEDIA, a British Columbia corporation, operates LotStudio AI. For questions
+          about this policy or about data we hold, contact privacy@lotstudio.ai, or write to
+          32835 South Fraser Way, Abbotsford, British Columbia, Canada.
+        </p>
+        <p>
+          As a business operating in British Columbia, we are subject to Canada&rsquo;s Personal
+          Information Protection and Electronic Documents Act (PIPEDA) and British
+          Columbia&rsquo;s Personal Information Protection Act (PIPA).
         </p>
         <p>
           This policy covers the LotStudio AI web application and the integration API. It applies

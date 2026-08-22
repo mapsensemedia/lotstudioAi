@@ -14,7 +14,8 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           This Addendum forms part of the <a href="/terms">Terms of Service</a> between
-          [COMPANY LEGAL NAME] (&ldquo;Processor&rdquo;) and the dealership using the service
+          MAP SENSE MEDIA, a British Columbia corporation of 32835 South Fraser Way, Abbotsford,
+          British Columbia (&ldquo;Processor&rdquo;), and the dealership using the service
           (&ldquo;Controller&rdquo;).
         </p>
         <p>
@@ -125,8 +126,8 @@ const SECTIONS: LegalSection[] = [
             <strong>Render</strong> — hosting and storage. Region: United States (Oregon).
           </li>
           <li>
-            <strong>Supabase</strong> — authentication and account records. Region:
-            [SUPABASE REGION].
+            <strong>Supabase</strong> — authentication and account records. Region: United
+            States.
           </li>
         </ul>
         <p>

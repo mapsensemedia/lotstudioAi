@@ -13,8 +13,10 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          These terms are between [COMPANY LEGAL NAME], [COMPANY ENTITY TYPE AND JURISDICTION]
-          (&ldquo;LotStudio AI&rdquo;, &ldquo;we&rdquo;), and the business that opens an account
+          These terms are between MAP SENSE MEDIA, a corporation incorporated in British
+          Columbia, Canada, with its registered office at 32835 South Fraser Way, Abbotsford,
+          British Columbia (&ldquo;LotStudio AI&rdquo;, &ldquo;we&rdquo;), and the business that
+          opens an account
           (&ldquo;you&rdquo;). By using the service you accept them. If you are accepting on
           behalf of a dealership, you confirm you are authorised to bind it.
         </p>
@@ -227,8 +229,11 @@ const SECTIONS: LegalSection[] = [
     heading: 'Governing law',
     body: (
       <p>
-        These terms are governed by the laws of [GOVERNING JURISDICTION], and the courts of
-        [COURTS] have exclusive jurisdiction over any dispute arising from them.
+        These terms are governed by the laws of the Province of British Columbia and the
+        federal laws of Canada applicable in that province, without regard to conflict-of-laws
+        rules. The courts of the Province of British Columbia have exclusive jurisdiction over
+        any dispute arising from them, and both parties attorn to that jurisdiction. The United
+        Nations Convention on Contracts for the International Sale of Goods does not apply.
       </p>
     ),
   },
