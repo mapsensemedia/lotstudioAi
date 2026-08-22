@@ -18,11 +18,16 @@ type Destination = { id: string; label: string };
 export default function InventoryPanel({
   open,
   onClose,
-  jobIds,
+  publicUrls = [],
 }: {
   open: boolean;
   onClose: () => void;
-  jobIds: string[];
+  /**
+   * Publicly reachable URLs for the processed photos. The site API writes the
+   * images field and does not accept image bytes, so the photos must already
+   * be hosted somewhere evstudio.ca can load them.
+   */
+  publicUrls?: string[];
 }) {
   const { toast } = useToast();
   const [destinations, setDestinations] = useState<Destination[]>([]);
@@ -81,25 +86,29 @@ export default function InventoryPanel({
   }
 
   async function attachAll() {
-    if (!vehicle) return;
+    if (!vehicle || !publicUrls.length) return;
     setBusy('attach');
-    let failed = 0;
-    let latest = images;
-    for (const jobId of jobIds) {
-      const { status, body } = await call({ action: 'attach', jobId });
-      if (status === 200 && Array.isArray(body.images)) latest = body.images;
-      else failed += 1;
-    }
-    setImages(latest);
+    const { status, body } = await call({ action: 'attach', urls: publicUrls });
     setBusy(null);
-    const sent = jobIds.length - failed;
-    toast({
-      kind: failed ? 'error' : 'success',
-      title: failed ? `Sent ${sent} of ${jobIds.length}` : `Sent ${sent} to ${stock.trim()}`,
-      description: failed
-        ? `${failed} photo${failed === 1 ? '' : 's'} could not be attached.`
-        : vehicle.description,
-    });
+    if (status === 200 && Array.isArray(body.images)) {
+      setImages(body.images);
+      toast({
+        kind: 'success',
+        title: `Sent ${publicUrls.length} to ${stock.trim()}`,
+        description: vehicle.description,
+      });
+      return;
+    }
+    if (status === 409) {
+      setImages(body.images ?? images);
+      toast({
+        kind: 'error',
+        title: 'Photos changed on the website',
+        description: 'The listing was edited elsewhere. Current photos reloaded — try again.',
+      });
+      return;
+    }
+    toast({ kind: 'error', title: 'Send failed', description: body?.error ?? 'Try again.' });
   }
 
   async function persistOrder(next: string[]) {
@@ -222,7 +231,7 @@ export default function InventoryPanel({
                 </div>
               </div>
 
-              {jobIds.length > 0 && (
+              {publicUrls.length > 0 ? (
                 <button
                   onClick={attachAll}
                   disabled={busy === 'attach'}
@@ -230,8 +239,14 @@ export default function InventoryPanel({
                 >
                   {busy === 'attach'
                     ? 'Sending…'
-                    : `Send ${jobIds.length} photo${jobIds.length === 1 ? '' : 's'} to this vehicle`}
+                    : `Send ${publicUrls.length} photo${publicUrls.length === 1 ? '' : 's'} to this vehicle`}
                 </button>
+              ) : (
+                <p className="measure border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                  Sending new photos is not wired up yet — the site API writes the images list
+                  and does not accept image files, so processed photos need a public home first.
+                  Reordering and removing existing photos below works now.
+                </p>
               )}
 
               {images.length > 0 && (

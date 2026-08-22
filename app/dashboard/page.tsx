@@ -621,7 +621,7 @@ export default function DashboardPage() {
       <InventoryPanel
         open={inventoryOpen}
         onClose={() => setInventoryOpen(false)}
-        jobIds={inventoryJobIds}
+        publicUrls={[]}
       />
 
       {cameraOpen && (

@@ -93,56 +93,72 @@ if (error) {
 
 ---
 
-# Pushing photos back: the `inventory-sync` function
+# Pushing photos back: the site's `inventory-sync` endpoint
 
 `clean-photo` is pull-based — the website sends a photo out to be cleaned.
-`inventory-sync` is the other direction: LotStudio pushes finished photos onto
-a vehicle, and arranges or removes what is already on the listing.
+The dealership site also exposes its own endpoint for the other direction, so
+LotStudio can read a vehicle and write its photo list back.
 
-Deploy `supabase/functions/inventory-sync/index.ts` into each dealership
-project the same way you deployed `clean-photo`, then set one secret:
+EV Studio implements this at `https://evstudio.ca/api/public/inventory-sync`
+as a normal server route (not a Supabase Edge Function):
 
-- `LOTSTUDIO_SYNC_KEY` — a new random value (`openssl rand -hex 32`)
+- `GET  ?stock_number=A4821&status=all&limit=1` — returns the vehicle
+- `POST { vehicles: [{ stock_number, images }] }` — writes whitelisted fields
+  (`images`, `images_360`, `video_360_url`, `price`, `mileage`, `status`,
+  `description`, colours) and returns a per-item result list
+- Auth: `x-api-key` or `Authorization: Bearer`, constant-time compared
+  against the site's `LOTSTUDIO_SYNC_KEY`
 
-Then set the matching pair on LotStudio (Render → Environment):
+## Configuring LotStudio
+
+Set the matching pair on Render → Environment:
 
 | Site | URL variable | Key variable |
 |---|---|---|
 | EV Studio | `INVENTORY_EV_URL` | `INVENTORY_EV_KEY` |
 | Mainland Abbotsford | `INVENTORY_MAINLAND_ABBOTSFORD_URL` | `INVENTORY_MAINLAND_ABBOTSFORD_KEY` |
 
-The URL is the deployed function endpoint, e.g.
-`https://<project>.supabase.co/functions/v1/inventory-sync`.
+`INVENTORY_EV_URL` is `https://evstudio.ca/api/public/inventory-sync`, and
+`INVENTORY_EV_KEY` must be the same string as the site's `LOTSTUDIO_SYNC_KEY`.
+A site missing either value is simply not offered in the dashboard, so this can
+be rolled out one rooftop at a time.
 
-A site with no URL and key configured simply is not offered in the dashboard,
-so you can roll this out one rooftop at a time.
+## What works today
 
-## The contract
+Reordering, setting a primary photo, and removing a photo all work: they only
+rewrite the `images` array, which the endpoint accepts.
 
-All calls are `POST` with `x-api-key`, and all carry a `stock_number`.
+**Sending a new photo does not work yet.** The endpoint writes the `images`
+field but does not accept image files, so a processed photo needs a public home
+before its URL can be added. See "Hosting the photos" below.
 
-| action | does | returns |
-|---|---|---|
-| `lookup` | finds the vehicle | `description`, `images[]` |
-| `attach` | uploads a photo and appends it | new `url`, updated `images[]` |
-| `reorder` | rewrites `images` in a new order | updated `images[]` |
-| `remove` | drops one URL from `images` | updated `images[]` |
-
-## Why it is shaped this way
-
-**The function owns the schema, LotStudio owns the contract.** EV Studio keeps
-photos as an ordered `text[]` on `vehicles`. Another rooftop may use a child
-table. Only this file changes; LotStudio is untouched.
+## Notes on behaviour
 
 **Ordering is array order.** `images[0]` is the primary photo, so "make
-primary" is just a move to index 0. No ordering column is needed.
+primary" is a move to index 0. No ordering column is needed.
 
-**Reorders are compare-and-swap.** The caller sends the array it believes is
-current in `expected_images`. If someone edited the vehicle on the website in
-the meantime, the function returns `409` with the real array instead of
-silently discarding their edit. A reorder that is not a permutation of the
-current array is rejected outright, so a stale client cannot delete photos by
-sending a short list.
+**Writes are last-writer-wins.** The endpoint replaces the field wholesale and
+has no compare-and-swap, so LotStudio re-reads the vehicle immediately before
+every write and refuses with a conflict if the array changed since the operator
+last saw it. That narrows the race window; it does not close it. Two edits
+inside the same second can still collide.
 
-**Removal unlinks by default.** The stored object survives unless
-`delete_object: true` is passed and nothing else in the array points at it.
+**A reorder that is not a permutation is rejected** by LotStudio before it is
+sent, so a stale client cannot delete photos by submitting a short list.
+
+## Hosting the photos
+
+Unresolved. LotStudio currently stores processed images on its own 1GB Render
+disk and serves them from `/api/files/...`, which sits behind the session gate —
+so those URLs cannot be loaded by a public listing page. One of these needs to
+happen before "send to inventory" can attach anything:
+
+1. **The site accepts image bytes.** Add base64 (or multipart) upload to the
+   endpoint, so it stores the file in its own `vehicle-images` bucket and
+   appends the resulting URL. Keeps storage and credentials on the site side.
+2. **LotStudio uploads to the site's bucket directly**, using a Supabase
+   storage key held by LotStudio.
+3. **LotStudio hosts the images publicly.** Simplest to build and the worst of
+   the three: the 1GB disk fills, and deleting a job would break a live listing.
+
+Option 1 is the recommendation.

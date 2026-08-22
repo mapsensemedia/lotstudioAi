@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { callDestination, getDestination, listDestinations } from '@/lib/inventory';
+import { findVehicle, getDestination, listDestinations, writeImages } from '@/lib/inventory';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -13,24 +11,27 @@ export async function GET() {
 }
 
 /**
- * Proxies one action to a dealership site's inventory-sync function.
- * Sits behind the session gate in middleware, so the destination keys never
- * reach the browser.
+ * Proxies inventory actions to a dealership site's public API. Sits behind the
+ * session gate, so destination keys never reach the browser.
  *
- * Actions: lookup | attach | reorder | remove
- * `attach` takes a jobId; the processed output is read from disk here rather
- * than round-tripping image bytes through the browser.
+ *   lookup   -> the vehicle and its current photos
+ *   reorder  -> rewrite the images array in a new order
+ *   remove   -> drop one URL from the images array
+ *   attach   -> append photo URLs to the images array
+ *
+ * `attach` takes URLs, because the site API writes the images field and does
+ * not accept image bytes. Whatever calls it must already have the photo hosted
+ * somewhere the public site can load.
  */
 export async function POST(req: NextRequest) {
   let body: {
     destination?: string;
     action?: 'lookup' | 'attach' | 'reorder' | 'remove';
     stock_number?: string;
-    jobId?: string;
     images?: string[];
+    urls?: string[];
     expected_images?: string[];
     url?: string;
-    delete_object?: boolean;
   };
   try {
     body = await req.json();
@@ -47,41 +48,70 @@ export async function POST(req: NextRequest) {
   const stock = (body.stock_number ?? '').trim();
   if (!stock) return NextResponse.json({ error: 'missing_stock_number' }, { status: 400 });
 
-  if (body.action === 'attach') {
-    // Imported lazily: only `attach` needs a job, and pulling in the native
-    // sqlite binding at module scope would take the whole route down with it.
-    const { getJob } = await import('@/lib/db');
-    const job = body.jobId ? getJob(body.jobId) : undefined;
-    if (!job) return NextResponse.json({ error: 'job_not_found' }, { status: 404 });
-    if (job.status !== 'done' || !job.output_path) {
-      return NextResponse.json({ error: 'job_not_ready' }, { status: 409 });
-    }
-    let buf: Buffer;
-    try {
-      buf = await fs.readFile(job.output_path);
-    } catch {
-      return NextResponse.json({ error: 'output_missing_on_disk' }, { status: 410 });
-    }
-    const ext = path.extname(job.output_path).toLowerCase();
-    const contentType =
-      ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+  const found = await findVehicle(dest, stock);
+  if (found.status !== 200 || !found.vehicle) {
+    return NextResponse.json(
+      { error: found.error ?? 'lookup_failed', stock_number: stock },
+      { status: found.status },
+    );
+  }
+  const current = found.vehicle.images;
 
-    const { status, body: out } = await callDestination(dest, {
-      action: 'attach',
-      stock_number: stock,
-      image_base64: buf.toString('base64'),
-      content_type: contentType,
+  if (body.action === 'lookup') {
+    return NextResponse.json({
+      stock_number: found.vehicle.stock_number ?? stock,
+      description: found.vehicle.description,
+      images: current,
     });
-    return NextResponse.json(out, { status });
   }
 
-  const { status, body: out } = await callDestination(dest, {
-    action: body.action,
-    stock_number: stock,
-    images: body.images,
-    expected_images: body.expected_images,
-    url: body.url,
-    delete_object: body.delete_object,
-  });
-  return NextResponse.json(out, { status });
+  if (body.action === 'attach') {
+    const urls = (body.urls ?? []).filter((u) => typeof u === 'string' && u.trim());
+    if (!urls.length) return NextResponse.json({ error: 'missing_urls' }, { status: 400 });
+    const next = [...current, ...urls.filter((u) => !current.includes(u))];
+    const res = await writeImages(dest, stock, next, current);
+    return NextResponse.json(
+      res.status === 200 ? { ok: true, images: next } : { error: res.error, images: res.images },
+      { status: res.status },
+    );
+  }
+
+  if (body.action === 'reorder') {
+    const next = body.images;
+    if (!Array.isArray(next)) {
+      return NextResponse.json({ error: 'missing_images' }, { status: 400 });
+    }
+    const samePermutation =
+      next.length === current.length &&
+      [...next].sort().join(' ') === [...current].sort().join(' ');
+    if (!samePermutation) {
+      return NextResponse.json(
+        { error: 'reorder_must_be_a_permutation', images: current },
+        { status: 400 },
+      );
+    }
+    const res = await writeImages(dest, stock, next, body.expected_images ?? current);
+    return NextResponse.json(
+      res.status === 200 ? { ok: true, images: next } : { error: res.error, images: res.images },
+      { status: res.status },
+    );
+  }
+
+  if (body.action === 'remove') {
+    const url = body.url;
+    if (!url) return NextResponse.json({ error: 'missing_url' }, { status: 400 });
+    const idx = current.indexOf(url);
+    if (idx === -1) {
+      return NextResponse.json({ error: 'image_not_on_vehicle' }, { status: 404 });
+    }
+    // First match only, so a duplicated URL keeps its other copies.
+    const next = [...current.slice(0, idx), ...current.slice(idx + 1)];
+    const res = await writeImages(dest, stock, next, current);
+    return NextResponse.json(
+      res.status === 200 ? { ok: true, images: next } : { error: res.error, images: res.images },
+      { status: res.status },
+    );
+  }
+
+  return NextResponse.json({ error: 'unknown_action' }, { status: 400 });
 }
