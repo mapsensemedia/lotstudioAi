@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import JobCard, { type JobDTO } from '@/components/JobCard';
 import Modal from '@/components/Modal';
 import CameraCapture from '@/components/CameraCapture';
+import InventoryPanel from '@/components/InventoryPanel';
 import { useToast } from '@/components/Toast';
 
 const PRESETS = [
@@ -52,6 +53,7 @@ export default function DashboardPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const [inventoryOpen, setInventoryOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -541,6 +543,13 @@ export default function DashboardPage() {
                 Clear
               </button>
               <button
+                onClick={() => setInventoryOpen(true)}
+                disabled={selectedIds.size === 0}
+                className="btn-primary btn-sm disabled:opacity-40"
+              >
+                Send to inventory
+              </button>
+              <button
                 onClick={() => setConfirmDelete(true)}
                 disabled={selectedIds.size === 0}
                 className="btn btn-sm border border-red-600 bg-white text-red-700 transition hover:bg-red-50 disabled:opacity-40"
@@ -604,6 +613,12 @@ export default function DashboardPage() {
           </button>
         </div>
       </Modal>
+
+      <InventoryPanel
+        open={inventoryOpen}
+        onClose={() => setInventoryOpen(false)}
+        jobIds={[...selectedIds]}
+      />
 
       {cameraOpen && (
         <CameraCapture onCapture={handleCapture} onClose={() => setCameraOpen(false)} />

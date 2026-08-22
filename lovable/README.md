@@ -90,3 +90,59 @@ if (error) {
 - **Cost:** each clean is one OpenAI image-edit call, billed on the OpenAI key set in Render.
 - **Security:** never put `LOTSTUDIO_API_KEY` in client/browser code — only in the
   Edge Function secrets. If it ever leaks, rotate it in both Render and Supabase.
+
+---
+
+# Pushing photos back: the `inventory-sync` function
+
+`clean-photo` is pull-based — the website sends a photo out to be cleaned.
+`inventory-sync` is the other direction: LotStudio pushes finished photos onto
+a vehicle, and arranges or removes what is already on the listing.
+
+Deploy `supabase/functions/inventory-sync/index.ts` into each dealership
+project the same way you deployed `clean-photo`, then set one secret:
+
+- `LOTSTUDIO_SYNC_KEY` — a new random value (`openssl rand -hex 32`)
+
+Then set the matching pair on LotStudio (Render → Environment):
+
+| Site | URL variable | Key variable |
+|---|---|---|
+| EV Studio | `INVENTORY_EV_URL` | `INVENTORY_EV_KEY` |
+| Mainland Abbotsford | `INVENTORY_MAINLAND_ABBOTSFORD_URL` | `INVENTORY_MAINLAND_ABBOTSFORD_KEY` |
+
+The URL is the deployed function endpoint, e.g.
+`https://<project>.supabase.co/functions/v1/inventory-sync`.
+
+A site with no URL and key configured simply is not offered in the dashboard,
+so you can roll this out one rooftop at a time.
+
+## The contract
+
+All calls are `POST` with `x-api-key`, and all carry a `stock_number`.
+
+| action | does | returns |
+|---|---|---|
+| `lookup` | finds the vehicle | `description`, `images[]` |
+| `attach` | uploads a photo and appends it | new `url`, updated `images[]` |
+| `reorder` | rewrites `images` in a new order | updated `images[]` |
+| `remove` | drops one URL from `images` | updated `images[]` |
+
+## Why it is shaped this way
+
+**The function owns the schema, LotStudio owns the contract.** EV Studio keeps
+photos as an ordered `text[]` on `vehicles`. Another rooftop may use a child
+table. Only this file changes; LotStudio is untouched.
+
+**Ordering is array order.** `images[0]` is the primary photo, so "make
+primary" is just a move to index 0. No ordering column is needed.
+
+**Reorders are compare-and-swap.** The caller sends the array it believes is
+current in `expected_images`. If someone edited the vehicle on the website in
+the meantime, the function returns `409` with the real array instead of
+silently discarding their edit. A reorder that is not a permutation of the
+current array is rejected outright, so a stale client cannot delete photos by
+sending a short list.
+
+**Removal unlinks by default.** The stored object survives unless
+`delete_object: true` is passed and nothing else in the array points at it.
