@@ -1,6 +1,14 @@
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'FAQ',
+  description:
+    'What LotStudio AI does, how vehicle integrity works, and how exports come back.',
+};
+
 type Item = { q: string; a: string };
 
 const PRODUCT: Item[] = [

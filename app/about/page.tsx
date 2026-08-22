@@ -2,6 +2,14 @@ import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import TrustBand from '@/components/TrustBand';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'About',
+  description:
+    'Why we built LotStudio AI, and the commitments built into every job we run.',
+};
+
 const STATS = [
   { value: '100%', label: 'of vehicle pixels preserved per export audit' },
   { value: 'Seconds', label: 'to swap in a studio backdrop' },

@@ -4,6 +4,7 @@ import { Montserrat, Poppins } from 'next/font/google';
 import Link from 'next/link';
 import { ToastProvider } from '@/components/Toast';
 import { getSupabaseServer } from '@/lib/supabase/server';
+import { SITE_URL } from '@/lib/site';
 
 const montserrat = Montserrat({
   subsets: ['latin'],
@@ -19,10 +20,31 @@ const poppins = Poppins({
   display: 'swap',
 });
 
+const DESCRIPTION =
+  'Showroom-ready photos for your inventory — replace the background, keep the vehicle.';
+
 export const metadata: Metadata = {
-  title: 'LotStudio AI',
-  description:
-    'Showroom-ready photos for your inventory — replace the background, keep the vehicle.',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'LotStudio AI — Showroom-ready photos for your inventory',
+    template: '%s — LotStudio AI',
+  },
+  description: DESCRIPTION,
+  applicationName: 'LotStudio AI',
+  openGraph: {
+    type: 'website',
+    siteName: 'LotStudio AI',
+    title: 'LotStudio AI — Showroom-ready photos for your inventory',
+    description: DESCRIPTION,
+    url: SITE_URL,
+    locale: 'en_CA',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'LotStudio AI — Showroom-ready photos for your inventory',
+    description: DESCRIPTION,
+  },
+  robots: { index: true, follow: true },
 };
 
 const NAV_LINKS = [
@@ -38,9 +60,8 @@ const FOOTER_COLS: { title: string; links: { label: string; href: string }[] }[]
     title: 'Product',
     links: [
       { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Magic Eraser', href: '/erase' },
       { label: 'Pricing', href: '/pricing' },
-      { label: 'How it works', href: '#' },
-      { label: 'Changelog', href: '#' },
     ],
   },
   {
@@ -48,17 +69,7 @@ const FOOTER_COLS: { title: string; links: { label: string; href: string }[] }[]
     links: [
       { label: 'About', href: '/about' },
       { label: 'Contact', href: '/contact' },
-      { label: 'Careers', href: '#' },
-      { label: 'Press', href: '#' },
-    ],
-  },
-  {
-    title: 'Resources',
-    links: [
       { label: 'FAQ', href: '/faq' },
-      { label: 'Support', href: '#' },
-      { label: 'Best practices', href: '#' },
-      { label: 'API docs', href: '#' },
     ],
   },
   {
@@ -137,7 +148,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
           <footer className="border-t border-slate-200 bg-white text-slate-700">
             <div className="shell py-16 md:py-24">
-              <div className="grid grid-cols-2 gap-10 md:grid-cols-5 md:gap-8">
+              <div className="grid grid-cols-2 gap-10 md:grid-cols-4 md:gap-8">
                 <div className="col-span-2 md:col-span-1">
                   <Link
                     href="/"

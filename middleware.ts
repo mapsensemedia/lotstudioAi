@@ -22,6 +22,17 @@ function isPublic(pathname: string): boolean {
   if (PUBLIC_PATHS.includes(pathname)) return true;
   if (pathname.startsWith('/_next')) return true;
   if (pathname.startsWith('/favicon')) return true;
+  // Crawlers and social-preview scrapers are unauthenticated — these must
+  // never redirect to /login or the site is invisible to search and sharing.
+  if (pathname === '/robots.txt' || pathname === '/sitemap.xml') return true;
+  if (
+    pathname.startsWith('/icon') ||
+    pathname.startsWith('/apple-icon') ||
+    pathname.startsWith('/opengraph-image') ||
+    pathname.startsWith('/twitter-image')
+  ) {
+    return true;
+  }
   // Public marketing images served from /public — no session required.
   if (pathname.startsWith('/samples/')) return true;
   if (pathname.startsWith('/hero/')) return true;

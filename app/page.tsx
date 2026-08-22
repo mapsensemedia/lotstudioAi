@@ -1,25 +1,29 @@
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 import TrustBand from '@/components/TrustBand';
+import SampleShowcase from '@/components/SampleShowcase';
 
 const SAMPLES = [
   {
-    caption: 'SUV → Studio White',
-    after: 'Studio White',
-    slug: 'suv',
-    alt: 'Black Audi Q8 SUV, photographed side-on',
+    key: 'suv',
+    label: 'SUV',
+    caption: 'Audi Q8 — dealership forecourt replaced with Studio White.',
+    before: '/samples/suv-before.webp',
+    after: '/samples/suv-after.webp',
   },
   {
-    caption: 'Sedan → Showroom',
-    after: 'Showroom',
-    slug: 'sedan',
-    alt: 'White Nissan Sentra SR, photographed from the rear',
+    key: 'sedan',
+    label: 'Sedan',
+    caption: 'Nissan Sentra SR — parking lot replaced with Studio White.',
+    before: '/samples/sedan-before.webp',
+    after: '/samples/sedan-after.webp',
   },
   {
-    caption: 'Truck → Outdoor Lot',
-    after: 'Outdoor Lot',
-    slug: 'truck',
-    alt: 'Blue Ram 1500 crew cab, photographed from the front three-quarter',
+    key: 'truck',
+    label: 'Truck',
+    caption: 'Ram 1500 — construction yard replaced with Studio White.',
+    before: '/samples/truck-before.webp',
+    after: '/samples/truck-after.webp',
   },
 ];
 
@@ -79,42 +83,39 @@ const UNTOUCHED = [
   'The stance and framing you shot',
 ];
 
+/**
+ * PLACEHOLDER QUOTES — not real. Nobody at these businesses said these words.
+ * Do not deploy this section until each quote has been supplied and approved
+ * in writing by the named person. Replace the whole `quote`, `name`, and
+ * `role` for each entry; delete any entry you have not collected.
+ */
+const TESTIMONIALS = [
+  {
+    company: 'Mainland Motors Surrey',
+    quote: '[PENDING — quote to be supplied and approved by Mainland Motors Surrey]',
+    name: '[NAME]',
+    role: '[ROLE]',
+  },
+  {
+    company: 'EV Studio',
+    quote: '[PENDING — quote to be supplied and approved by EV Studio]',
+    name: '[NAME]',
+    role: '[ROLE]',
+  },
+  {
+    company: 'Shift to Drive',
+    quote: '[PENDING — quote to be supplied and approved by Shift to Drive]',
+    name: '[NAME]',
+    role: '[ROLE]',
+  },
+];
+
 const STEPS = [
   { n: '01', title: 'Upload', body: 'Drag in your lot photos — JPG or PNG.' },
   { n: '02', title: 'Pick background', body: 'Choose a studio backdrop preset per batch.' },
   { n: '03', title: 'Review', body: 'Approve or reject results in a fast grid.' },
   { n: '04', title: 'Export', body: 'Download a ZIP with audit metadata included.' },
 ];
-
-function SampleImage({
-  slug,
-  kind,
-  alt,
-}: {
-  slug: string;
-  kind: 'before' | 'after';
-  alt: string;
-}) {
-  const base = `/samples/${slug}-${kind}`;
-  return (
-    <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
-      <img
-        src={`${base}.webp`}
-        srcSet={`${base}-640.webp 640w, ${base}.webp 1024w`}
-        sizes="(min-width: 768px) 22vw, 38vw"
-        alt={`${alt} — ${kind === 'before' ? 'original lot photo' : 'studio background'}`}
-        width={1024}
-        height={768}
-        loading="lazy"
-        decoding="async"
-        className="h-full w-full object-cover"
-      />
-      <span className="absolute bottom-0 left-0 bg-white/90 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-700">
-        {kind === 'before' ? 'Before' : 'After'}
-      </span>
-    </div>
-  );
-}
 
 export default function HomePage() {
   return (
@@ -221,33 +222,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Sample gallery — card row, horizontal snap rail on mobile. */}
+      {/* Sample gallery — drag-to-compare slider. */}
       <section className="section bg-white">
-        <div className="shell">
-          <Reveal className="max-w-2xl">
+        <div className="shell grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <Reveal className="lg:col-span-4">
             <span className="eyebrow">Sample results</span>
             <h2 className="h2 mt-4 font-display text-slate-900">
               Before and after, side by side
             </h2>
             <p className="measure mt-4 text-slate-600">
-              The vehicle is the same in every pair. Only the background is replaced.
+              The vehicle is the same on both sides of the handle. Only the background is
+              replaced — every badge, wheel, and plate is exactly as photographed.
             </p>
           </Reveal>
-          <Reveal className="mt-12 md:mt-16">
-            <div className="snap-rail -mx-5 flex gap-5 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 md:pb-0">
-              {SAMPLES.map((s) => (
-                <figure
-                  key={s.caption}
-                  className="snap-item card flex w-[78vw] shrink-0 flex-col p-5 md:w-auto md:p-6"
-                >
-                  <div className="grid grid-cols-2 gap-2">
-                    <SampleImage slug={s.slug} kind="before" alt={s.alt} />
-                    <SampleImage slug={s.slug} kind="after" alt={s.alt} />
-                  </div>
-                  <figcaption className="mt-5 text-sm text-slate-600">{s.caption}</figcaption>
-                </figure>
-              ))}
-            </div>
+          <Reveal className="lg:col-span-8">
+            <SampleShowcase samples={SAMPLES} />
           </Reveal>
         </div>
       </section>
@@ -387,6 +376,34 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Testimonials — tinted band. */}
+      <section className="section bg-indigo-50">
+        <div className="shell">
+          <Reveal className="max-w-2xl">
+            <span className="eyebrow">In their words</span>
+            <h2 className="h2 mt-4 font-display text-slate-900">
+              What dealerships say
+            </h2>
+          </Reveal>
+          <Reveal className="mt-12 md:mt-16">
+            <div className="grid gap-8 md:grid-cols-3">
+              {TESTIMONIALS.map((t) => (
+                <figure key={t.company} className="flex flex-col border-t-2 border-indigo-700 pt-6">
+                  <blockquote className="flex-1 font-display text-lg leading-snug text-slate-900">
+                    {t.quote}
+                  </blockquote>
+                  <figcaption className="mt-6 border-t border-slate-200 pt-4">
+                    <div className="text-sm font-semibold text-slate-900">{t.name}</div>
+                    <div className="mt-1 text-sm text-slate-600">{t.role}</div>
+                    <div className="eyebrow mt-3">{t.company}</div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* Pricing teaser — hairline-separated split. */}
       <section className="bg-white">
         <div className="shell">
@@ -395,10 +412,10 @@ export default function HomePage() {
               <div>
                 <span className="eyebrow">Pricing</span>
                 <div className="mt-3 font-display text-xl font-semibold text-slate-900">
-                  Simple per-image pricing
+                  Simple per-vehicle pricing
                 </div>
                 <div className="mt-2 text-sm text-slate-600">
-                  Pay only for the studio backgrounds you export.
+                  Plans sized by the number of cars you list each month, from about $4 a vehicle.
                 </div>
               </div>
               <Link href="/pricing" className="btn-secondary btn-sm shrink-0">

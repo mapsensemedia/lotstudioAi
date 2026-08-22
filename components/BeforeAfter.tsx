@@ -33,7 +33,7 @@ export default function BeforeAfter({
   return (
     <div
       ref={ref}
-      className="relative w-full select-none overflow-hidden rounded-md border border-slate-200 bg-slate-100"
+      className="relative w-full select-none overflow-hidden border border-slate-200 bg-slate-100"
       style={{ aspectRatio: '4 / 3' }}
       onMouseDown={(e) => {
         dragging.current = true;
@@ -70,14 +70,14 @@ export default function BeforeAfter({
         className="absolute top-0 bottom-0 w-0.5 bg-white shadow"
         style={{ left: `${pos}%` }}
       >
-        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-8 w-8 rounded-full bg-white border border-slate-300 shadow flex items-center justify-center text-slate-600 text-xs cursor-ew-resize">
+        <div className="absolute top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center border border-slate-300 bg-white text-sm text-slate-700 shadow-card">
           ↔
         </div>
       </div>
-      <div className="absolute left-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">
+      <div className="absolute left-0 top-0 bg-slate-900/70 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
         Original
       </div>
-      <div className="absolute right-2 top-2 rounded bg-black/60 px-2 py-0.5 text-xs text-white">
+      <div className="absolute right-0 top-0 bg-slate-900/70 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-white">
         {AFTER_LABEL[shotType]}
       </div>
     </div>

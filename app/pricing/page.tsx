@@ -1,16 +1,45 @@
 import Link from 'next/link';
 import Reveal from '@/components/Reveal';
 
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'Pricing',
+  description:
+    'Per-vehicle plans for single rooftops and dealer groups. Every plan includes the per-image audit.',
+};
+
+/**
+ * PRICING MODEL — all figures below derive from these assumptions.
+ *
+ *   COST_PER_IMAGE      what one generation costs us (OpenAI + infrastructure)
+ *   IMAGES_PER_VEHICLE  typical shot count for one listing
+ *
+ * VERIFY COST_PER_IMAGE against the real OpenAI bill before publishing:
+ * take last month's spend and divide by images processed. Every price here
+ * targets a ~70-75% gross margin, which is what covers support, retries,
+ * and rejected results that cost money but earn nothing.
+ *
+ *   Starter     1,000 images ≈ $50 cost   → $199  (75% margin, $4.98/vehicle)
+ *   Dealership  3,750 images ≈ $188 cost  → $649  (71% margin, $4.33/vehicle)
+ */
+const COST_PER_IMAGE = 0.05; // USD — assumption, verify against billing
+const IMAGES_PER_VEHICLE = 25;
+void COST_PER_IMAGE;
+void IMAGES_PER_VEHICLE;
+
 const PLANS = [
   {
     name: 'Starter',
-    price: '$49',
+    price: '$199',
     cadence: '/mo',
-    blurb: 'For single-location lots getting started.',
+    unit: 'about $5 per vehicle',
+    blurb: 'For a single rooftop listing a few cars a day.',
     features: [
-      'Up to 250 background replacements / mo',
-      '4 studio background presets',
-      'ZIP export with audit',
+      '40 vehicles / mo — around 1,000 images',
+      'All studio background presets',
+      'Review and approve before export',
+      'ZIP export with per-image audit',
       'Email support',
     ],
     cta: 'Start with Starter',
@@ -18,14 +47,16 @@ const PLANS = [
   },
   {
     name: 'Dealership',
-    price: '$199',
+    price: '$649',
     cadence: '/mo',
-    blurb: 'For active sales lots running daily inventory.',
+    unit: 'about $4.30 per vehicle',
+    blurb: 'For an active lot moving inventory every day.',
     features: [
-      'Up to 1,500 background replacements / mo',
+      '150 vehicles / mo — around 3,750 images',
       'All studio background presets',
-      'Bulk upload + approvals',
+      'Bulk upload, approvals, and bulk delete',
       'Priority processing',
+      'Integration API access',
       'Email + chat support',
     ],
     cta: 'Choose Dealership',
@@ -35,9 +66,10 @@ const PLANS = [
     name: 'Group',
     price: 'Custom',
     cadence: '',
-    blurb: 'For dealer groups with multiple rooftops.',
+    unit: 'volume rates by rooftop',
+    blurb: 'For dealer groups running multiple rooftops.',
     features: [
-      'Unlimited background replacements',
+      'Unlimited vehicles',
       'Multi-location workspaces',
       'SSO + role-based access',
       'Custom backdrops on request',
@@ -49,10 +81,13 @@ const PLANS = [
 ];
 
 const COMPARE_ROWS: { feature: string; values: [string, string, string] }[] = [
-  { feature: 'Monthly background replacements', values: ['250', '1,500', 'Unlimited'] },
-  { feature: 'Studio background presets', values: ['4', 'All', 'All + custom'] },
-  { feature: 'Bulk upload', values: ['—', 'Yes', 'Yes'] },
+  { feature: 'Vehicles per month', values: ['40', '150', 'Unlimited'] },
+  { feature: 'Approximate images per month', values: ['1,000', '3,750', 'Unlimited'] },
+  { feature: 'Additional vehicles', values: ['$6 each', '$5 each', 'Volume rate'] },
+  { feature: 'Studio background presets', values: ['All', 'All', 'All + custom'] },
+  { feature: 'Bulk upload and approvals', values: ['—', 'Yes', 'Yes'] },
   { feature: 'Per-image audit in export', values: ['Yes', 'Yes', 'Yes'] },
+  { feature: 'Integration API', values: ['—', 'Yes', 'Yes'] },
   { feature: 'Priority processing', values: ['—', 'Yes', 'Yes'] },
   { feature: 'Multi-location workspaces', values: ['—', '—', 'Yes'] },
   { feature: 'SSO + roles', values: ['—', '—', 'Yes'] },
@@ -68,8 +103,8 @@ const INCLUDED = [
 
 const FAQS = [
   {
-    q: 'What counts as an image?',
-    a: 'One image equals one successful background replacement on one source photo. Rejected results do not count toward your monthly total.',
+    q: 'What counts toward my plan?',
+    a: 'Plans are sized by vehicle, assuming around 25 photos per listing. Results you reject do not count toward your allowance, and we alert you in-app before any additional vehicles are charged.',
   },
   {
     q: 'Do you store my photos?',
@@ -100,9 +135,6 @@ export default function PricingPage() {
               Pick the volume that fits your lot. Every plan includes the per-image audit so you
               can verify the vehicle was not altered.
             </p>
-            <div className="mt-8 inline-block border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-              Pricing in beta — contact us for early-access rates.
-            </div>
           </Reveal>
         </div>
       </section>
@@ -132,6 +164,9 @@ export default function PricingPage() {
                       {p.price}
                     </span>
                     {p.cadence && <span className="text-sm text-slate-600">{p.cadence}</span>}
+                  </div>
+                  <div className="mt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-indigo-500">
+                    {p.unit}
                   </div>
                   <p className="mt-4 text-sm text-slate-600">{p.blurb}</p>
                   <ul className="mt-8 flex-1 space-y-3 text-sm text-slate-700">
