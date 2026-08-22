@@ -19,7 +19,7 @@ const SECTIONS: LegalSection[] = [
           than live, it is listed under <a href="#roadmap">Roadmap</a>.
         </p>
         <p>
-          If you are completing a vendor security review, contact [SECURITY CONTACT EMAIL] and we
+          If you are completing a vendor security review, contact security@lotstudio.ai and we
           will work through your questionnaire directly.
         </p>
       </>
@@ -132,9 +132,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          If you believe you have found a security issue, email [SECURITY CONTACT EMAIL] with
-          enough detail to reproduce it. We will acknowledge within [ACKNOWLEDGEMENT WINDOW — e.g.
-          2 business days] and keep you updated while we investigate.
+          If you believe you have found a security issue, email security@lotstudio.ai with
+          enough detail to reproduce it. We will acknowledge within 2 business days and keep you updated while we investigate.
         </p>
         <p>
           Please give us a reasonable chance to fix an issue before disclosing it publicly, and do
@@ -165,10 +164,13 @@ const SECTIONS: LegalSection[] = [
           accurately rather than infer it:
         </p>
         <ul>
-          <li>[SOC 2 / ISO 27001 — state your position, or remove this line.]</li>
-          <li>[Independent penetration testing — state cadence, or remove.]</li>
-          <li>[Single sign-on and role-based access for group accounts.]</li>
-          <li>[Customer-configurable retention periods.]</li>
+          <li>
+            We do not currently hold SOC 2 or ISO 27001 certification, and we will not imply
+            otherwise. We rely on the certifications of our infrastructure providers.
+          </li>
+          <li>We have not yet commissioned an independent penetration test.</li>
+          <li>Single sign-on and role-based access for multi-rooftop groups.</li>
+          <li>Customer-configurable retention periods.</li>
         </ul>
       </>
     ),

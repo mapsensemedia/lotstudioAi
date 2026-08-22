@@ -130,8 +130,9 @@ const SECTIONS: LegalSection[] = [
           anything additional.
         </p>
         <p>
-          [PAYMENT TERMS — e.g. billed monthly in advance, non-refundable, net-30 for invoiced
-          accounts.]
+          Monthly plans are billed in advance and are non-refundable for the period already
+          started. Invoiced accounts are payable within 30 days of the invoice date. We may
+          suspend the service for accounts more than 30 days overdue after giving notice.
         </p>
       </>
     ),
@@ -143,8 +144,8 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           Monthly plans continue until cancelled and can be cancelled at any time. Access
-          continues to the end of the paid billing period. [CANCELLATION MECHANISM — self-serve
-          in-app, or written notice.]
+          continues to the end of the paid billing period. To cancel, email us from an address associated with
+          your account; we will confirm in writing.
         </p>
         <p>
           We may suspend or terminate access for material breach of these terms, or for non-payment,
@@ -153,8 +154,7 @@ const SECTIONS: LegalSection[] = [
           immediately.
         </p>
         <p>
-          After termination you may request an export of your data for [EXPORT WINDOW — e.g. 30
-          days], after which it is deleted as described in the <a href="/privacy">Privacy Policy</a>.
+          After termination you may request an export of your data for 30 days, after which it is deleted as described in the <a href="/privacy">Privacy Policy</a>.
         </p>
       </>
     ),
@@ -206,8 +206,7 @@ const SECTIONS: LegalSection[] = [
         <p>
           Subject to that, neither party is liable for indirect or consequential loss, lost
           profits, or lost business, and each party&rsquo;s total liability arising out of this
-          agreement is capped at [LIABILITY CAP — commonly the fees paid in the 12 months before
-          the claim].
+          agreement is capped at the total fees you paid in the 12 months preceding the claim.
         </p>
       </>
     ),
@@ -218,7 +217,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         We may update these terms. Where a change materially affects your rights we will give at
-        least [NOTICE PERIOD — e.g. 30 days] notice by email or in-app. Continuing to use the
+        least 30 days notice by email or in-app. Continuing to use the
         service after a change takes effect means you accept the updated terms.
       </p>
     ),

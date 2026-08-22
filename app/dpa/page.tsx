@@ -125,13 +125,12 @@ const SECTIONS: LegalSection[] = [
             <strong>Render</strong> — hosting and storage. Region: United States (Oregon).
           </li>
           <li>
-            <strong>Supabase</strong> — authentication and account records. Region: [SUPABASE
-            REGION].
+            <strong>Supabase</strong> — authentication and account records. Region:
+            [SUPABASE REGION].
           </li>
-          <li>[PAYMENT PROCESSOR — add once billing is live.]</li>
         </ul>
         <p>
-          We will give at least [SUB-PROCESSOR NOTICE PERIOD — commonly 30 days] notice before
+          We will give at least 30 days notice before
           adding or replacing a sub-processor. If you reasonably object on data protection
           grounds, you may terminate the affected service without penalty.
         </p>
@@ -154,8 +153,7 @@ const SECTIONS: LegalSection[] = [
           and may be accessible to US authorities under US law.
         </p>
         <p>
-          For EU and UK controllers, transfers are made under [TRANSFER MECHANISM — e.g. Standard
-          Contractual Clauses, incorporated by reference], with the transfer impact assessment
+          For EU and UK controllers, transfers are made under the UK and EU Standard Contractual Clauses, incorporated by reference, with the transfer impact assessment
           available on request.
         </p>
       </>
@@ -166,8 +164,7 @@ const SECTIONS: LegalSection[] = [
     heading: 'Personal data breaches',
     body: (
       <p>
-        We will notify you without undue delay, and in any event within [BREACH NOTIFICATION
-        WINDOW — commonly 72 hours] of becoming aware of a personal data breach affecting your
+        We will notify you without undue delay, and in any event within 72 hours of becoming aware of a personal data breach affecting your
         data. The notice will describe the nature of the breach, the categories and approximate
         volume of data affected, the likely consequences, and the measures taken or proposed.
       </p>
@@ -178,8 +175,7 @@ const SECTIONS: LegalSection[] = [
     heading: 'Audit',
     body: (
       <p>
-        On reasonable written notice, and no more than [AUDIT FREQUENCY — commonly once per
-        year] unless a regulator requires otherwise, we will make available information necessary
+        On reasonable written notice, and no more than once per calendar year unless a regulator requires otherwise, we will make available information necessary
         to demonstrate compliance with this Addendum and allow for an audit conducted by you or a
         mutually agreed auditor, subject to confidentiality and to reasonable limits on
         disruption.
@@ -192,7 +188,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <p>
         On termination you may request return or deletion of personal data. We will comply within
-        [DELETION WINDOW] except where law requires us to retain a copy, in which case we will
+        30 days except where law requires us to retain a copy, in which case we will
         tell you what is retained and why. Backups are overwritten on a rolling schedule.
       </p>
     ),

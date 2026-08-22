@@ -14,7 +14,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           [COMPANY LEGAL NAME] operates LotStudio AI. For questions about this policy or about
-          data we hold, contact [PRIVACY CONTACT EMAIL], or write to [REGISTERED ADDRESS].
+          data we hold, contact privacy@lotstudio.ai, or write to [REGISTERED ADDRESS].
         </p>
         <p>
           This policy covers the LotStudio AI web application and the integration API. It applies
@@ -108,7 +108,6 @@ const SECTIONS: LegalSection[] = [
           <li>
             <strong>Supabase</strong> — authentication and account records.
           </li>
-          <li>[PAYMENT PROCESSOR — e.g. Stripe, once billing is live.]</li>
         </ul>
         <p>
           An up-to-date list is maintained in the <a href="/dpa">Data Processing Addendum</a>.
@@ -130,7 +129,7 @@ const SECTIONS: LegalSection[] = [
         <p>
           For Canadian customers, this is the cross-border disclosure that PIPEDA — and, in
           British Columbia, PIPA — expects to be made clear to you. For EU and UK customers,
-          transfers rely on [TRANSFER MECHANISM — e.g. Standard Contractual Clauses].
+          transfers rely on the UK and EU Standard Contractual Clauses.
         </p>
       </>
     ),
@@ -141,14 +140,13 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          <strong>Photographs and job records</strong> are retained for [RETENTION PERIOD] and
+          <strong>Photographs and job records</strong> are retained for 90 days after the job is created and
           then deleted. You can delete individual photographs, or select and delete them in bulk,
           from the dashboard at any time; deletion removes the original, the output, the
           thumbnail, and the audit file.
         </p>
         <p>
-          <strong>Account records</strong> are kept while your account is open and for [ACCOUNT
-          RETENTION] afterwards. <strong>Billing records</strong> are kept for as long as tax law
+          <strong>Account records</strong> are kept while your account is open and for 12 months afterwards. <strong>Billing records</strong> are kept for as long as tax law
           requires.
         </p>
         <p>
@@ -181,7 +179,7 @@ const SECTIONS: LegalSection[] = [
           it.
         </p>
         <p>
-          Contact [PRIVACY CONTACT EMAIL] to exercise any of these. We will respond within the
+          Contact privacy@lotstudio.ai to exercise any of these. We will respond within the
           period the applicable law requires. If you are unhappy with our response you may
           complain to your supervisory authority — in Canada, the Office of the Privacy
           Commissioner; in BC, the Office of the Information and Privacy Commissioner for British
