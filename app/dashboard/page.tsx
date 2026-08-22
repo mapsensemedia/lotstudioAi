@@ -54,7 +54,7 @@ export default function DashboardPage() {
   const [deleting, setDeleting] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
-  const [inventoryJobIds, setInventoryJobIds] = useState<string[]>([]);
+  const [inventoryUrls, setInventoryUrls] = useState<string[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -545,7 +545,12 @@ export default function DashboardPage() {
               </button>
               <button
                 onClick={() => {
-                  setInventoryJobIds([...selectedIds]);
+                  setInventoryUrls(
+                    jobs
+                      .filter((j) => selectedIds.has(j.id) && j.status === 'done')
+                      .map((j) => j.public_url)
+                      .filter((u): u is string => Boolean(u)),
+                  );
                   setInventoryOpen(true);
                 }}
                 disabled={selectedIds.size === 0}
@@ -621,7 +626,7 @@ export default function DashboardPage() {
       <InventoryPanel
         open={inventoryOpen}
         onClose={() => setInventoryOpen(false)}
-        publicUrls={[]}
+        publicUrls={inventoryUrls}
       />
 
       {cameraOpen && (
@@ -641,8 +646,11 @@ export default function DashboardPage() {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
             <button
               onClick={() => {
-                setInventoryJobIds(
-                  jobs.filter((j) => j.approved === 1 && j.status === 'done').map((j) => j.id),
+                setInventoryUrls(
+                  jobs
+                    .filter((j) => j.approved === 1 && j.status === 'done')
+                    .map((j) => j.public_url)
+                    .filter((u): u is string => Boolean(u)),
                 );
                 setInventoryOpen(true);
               }}

@@ -22,6 +22,7 @@ export type JobDTO = {
   output_url: string | null;
   thumb_url: string | null;
   audit_url: string | null;
+  public_url?: string | null;
 };
 
 const statusStyles: Record<JobDTO['status'], string> = {

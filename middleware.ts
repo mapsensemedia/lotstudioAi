@@ -39,11 +39,20 @@ function isPublic(pathname: string): boolean {
   // Machine-to-machine integration endpoints authenticate via the x-api-key header
   // (checked inside each route), so they bypass the Supabase cookie gate.
   if (pathname.startsWith('/api/integrations/')) return true;
+  // Signed photo links are loaded by dealership sites and their visitors, who
+  // have no session here. The signature is checked inside the route.
+  if (pathname.startsWith('/api/public/')) return true;
   return false;
 }
 
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next({ request: req });
+
+  // Public paths short-circuit before any Supabase work: a signed photo link is
+  // fetched by a dealership site with no cookies to refresh, and constructing
+  // the client throws outright when auth is unconfigured — which would turn
+  // every public page into a 500.
+  if (isPublic(req.nextUrl.pathname)) return res;
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -65,7 +74,6 @@ export async function middleware(req: NextRequest) {
   } = await supabase.auth.getUser();
 
   const { pathname } = req.nextUrl;
-  if (isPublic(pathname)) return res;
 
   if (!user) {
     // API requests get a clean 401 instead of a redirect to HTML.

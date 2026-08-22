@@ -1,5 +1,6 @@
 import path from 'node:path';
 import type { Job } from './db';
+import { publicPhotoUrl } from './photo-links';
 
 export type JobDTO = {
   id: string;
@@ -18,6 +19,12 @@ export type JobDTO = {
   output_url: string | null;
   thumb_url: string | null;
   audit_url: string | null;
+  /**
+   * Signed, session-free URL for the processed photo, for handing to a
+   * dealership site. Null when no signing secret is configured or the origin
+   * is localhost — see lib/photo-links.ts.
+   */
+  public_url: string | null;
 };
 
 function toUrl(kind: string, p: string | null): string | null {
@@ -43,5 +50,6 @@ export function jobToDTO(j: Job): JobDTO {
     output_url: toUrl('outputs', j.output_path),
     thumb_url: toUrl('thumbs', j.thumb_path),
     audit_url: toUrl('audits', j.audit_path),
+    public_url: j.output_path ? publicPhotoUrl(path.basename(j.output_path)) : null,
   };
 }

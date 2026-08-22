@@ -23,9 +23,9 @@ export default function InventoryPanel({
   open: boolean;
   onClose: () => void;
   /**
-   * Publicly reachable URLs for the processed photos. The site API writes the
-   * images field and does not accept image bytes, so the photos must already
-   * be hosted somewhere evstudio.ca can load them.
+   * Signed, publicly reachable URLs for the processed photos. The site API
+   * writes the images field and does not accept image bytes, so the dealership
+   * site loads each photo from this link itself. See lib/photo-links.ts.
    */
   publicUrls?: string[];
 }) {
@@ -243,9 +243,10 @@ export default function InventoryPanel({
                 </button>
               ) : (
                 <p className="measure border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                  Sending new photos is not wired up yet — the site API writes the images list
-                  and does not accept image files, so processed photos need a public home first.
-                  Reordering and removing existing photos below works now.
+                  No photos ready to send. Approved photos get a shareable link once
+                  PHOTO_LINK_SECRET is set and the app is running on its public address —
+                  the dealership site loads the photo from that link, so it cannot be
+                  localhost. Reordering and removing existing photos below works either way.
                 </p>
               )}
 
