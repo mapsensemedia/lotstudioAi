@@ -13,7 +13,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          MAP SENSE MEDIA, a British Columbia corporation, operates LotStudio AI. For questions
+          MAP SENSE MEDIA CORP., a British Columbia corporation, operates LotStudio AI. For questions
           about this policy or about data we hold, contact privacy@lotstudio.ai, or write to
           32835 South Fraser Way, Abbotsford, British Columbia, Canada.
         </p>

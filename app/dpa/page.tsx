@@ -14,7 +14,7 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           This Addendum forms part of the <a href="/terms">Terms of Service</a> between
-          MAP SENSE MEDIA, a British Columbia corporation of 32835 South Fraser Way, Abbotsford,
+          MAP SENSE MEDIA CORP., a British Columbia corporation of 32835 South Fraser Way, Abbotsford,
           British Columbia (&ldquo;Processor&rdquo;), and the dealership using the service
           (&ldquo;Controller&rdquo;).
         </p>

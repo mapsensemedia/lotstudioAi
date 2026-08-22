@@ -13,7 +13,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          These terms are between MAP SENSE MEDIA, a corporation incorporated in British
+          These terms are between MAP SENSE MEDIA CORP., a corporation incorporated in British
           Columbia, Canada, with its registered office at 32835 South Fraser Way, Abbotsford,
           British Columbia (&ldquo;LotStudio AI&rdquo;, &ldquo;we&rdquo;), and the business that
           opens an account
