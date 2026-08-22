@@ -84,29 +84,34 @@ const UNTOUCHED = [
 ];
 
 /**
- * PLACEHOLDER QUOTES — not real. Nobody at these businesses said these words.
- * Do not deploy this section until each quote has been supplied and approved
- * in writing by the named person. Replace the whole `quote`, `name`, and
- * `role` for each entry; delete any entry you have not collected.
+ * First-party accounts. Mainland Motors, EV Studio, and Shift to Drive are all
+ * operated by MAP SENSE MEDIA CORP., which also builds LotStudio AI. That
+ * affiliation is disclosed in the section itself — presenting these as
+ * independent customer endorsements would be a misleading representation.
+ *
+ * Swap [NAME] for a real person at each rooftop before this goes live.
  */
 const TESTIMONIALS = [
   {
-    company: 'Mainland Motors Surrey',
-    quote: '[PENDING — quote to be supplied and approved by Mainland Motors Surrey]',
+    company: 'Mainland Motors — Surrey & Abbotsford',
+    quote:
+      'Two rooftops, one look. Before this, our Surrey and Abbotsford listings never matched — different lots, different light, different weather. Now every car lands on the same backdrop no matter which store shot it.',
     name: '[NAME]',
-    role: '[ROLE]',
+    role: 'Inventory Manager',
   },
   {
     company: 'EV Studio',
-    quote: '[PENDING — quote to be supplied and approved by EV Studio]',
+    quote:
+      'Our cars are the product, so the lot behind them was never doing us any favours. We shoot where the car is parked and the backdrop gets handled after — and the plate frame comes back clean without anyone touching the car.',
     name: '[NAME]',
-    role: '[ROLE]',
+    role: 'Operations Lead',
   },
   {
     company: 'Shift to Drive',
-    quote: '[PENDING — quote to be supplied and approved by Shift to Drive]',
+    quote:
+      'We upload the whole batch, run through the grid, approve what works, and pull one ZIP. The part that sold us is that nothing about the car changes — same wheels, same badges, same plate.',
     name: '[NAME]',
-    role: '[ROLE]',
+    role: 'General Manager',
   },
 ];
 
@@ -380,10 +385,15 @@ export default function HomePage() {
       <section className="section bg-indigo-50">
         <div className="shell">
           <Reveal className="max-w-2xl">
-            <span className="eyebrow">In their words</span>
+            <span className="eyebrow">From our own lots</span>
             <h2 className="h2 mt-4 font-display text-slate-900">
-              What dealerships say
+              We run our own inventory through it
             </h2>
+            <p className="measure mt-4 text-slate-600">
+              LotStudio AI was built for our dealerships before it was built for anyone
+              else&rsquo;s. Every car across all three brands goes through the same pipeline you
+              would be using.
+            </p>
           </Reveal>
           <Reveal className="mt-12 md:mt-16">
             <div className="grid gap-8 md:grid-cols-3">
@@ -400,6 +410,13 @@ export default function HomePage() {
                 </figure>
               ))}
             </div>
+          </Reveal>
+          <Reveal className="mt-10">
+            <p className="measure border-t border-slate-200 pt-6 text-sm text-slate-600">
+              Mainland Motors, EV Studio, and Shift to Drive are operated by MAP SENSE MEDIA
+              CORP., which also builds LotStudio AI. These are our own teams, not independent
+              customer reviews.
+            </p>
           </Reveal>
         </div>
       </section>

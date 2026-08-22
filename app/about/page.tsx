@@ -99,12 +99,14 @@ export default function AboutPage() {
       <section className="section bg-white">
         <div className="shell">
           <Reveal className="max-w-2xl">
-            <span className="eyebrow">Who we work with</span>
+            <span className="eyebrow">Our dealerships</span>
             <h2 className="h2 mt-4 font-display text-slate-900">
-              Dealerships running LotStudio AI
+              We built this for our own lots first
             </h2>
             <p className="measure mt-4 text-slate-600">
-              Single rooftops and multi-store groups using the same presets across every listing.
+              MAP SENSE MEDIA CORP. operates four rooftops across three brands. Every one of them
+              runs on LotStudio AI, which is why the product is shaped around how a lot actually
+              works rather than how software usually does.
             </p>
           </Reveal>
           <Reveal className="mt-12 md:mt-16">
