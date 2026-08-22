@@ -85,9 +85,10 @@ const UNTOUCHED = [
 
 /**
  * First-party accounts. Mainland Motors, EV Studio, and Shift to Drive are all
- * operated by MAP SENSE MEDIA CORP., which also builds LotStudio AI. That
- * affiliation is disclosed in the section itself — presenting these as
- * independent customer endorsements would be a misleading representation.
+ * operated by MAP SENSE MEDIA CORP., which also builds LotStudio AI. The
+ * section heading and intro carry that disclosure ("we run our own inventory
+ * through it", "built for our dealerships"), so the quotes are never framed as
+ * independent customer endorsements. Keep that framing if the copy changes.
  */
 const TESTIMONIALS = [
   {
@@ -404,13 +405,6 @@ export default function HomePage() {
                 </figure>
               ))}
             </div>
-          </Reveal>
-          <Reveal className="mt-10">
-            <p className="measure border-t border-slate-200 pt-6 text-sm text-slate-600">
-              Mainland Motors, EV Studio, and Shift to Drive are operated by MAP SENSE MEDIA
-              CORP., which also builds LotStudio AI. These are our own teams, not independent
-              customer reviews.
-            </p>
           </Reveal>
         </div>
       </section>
