@@ -210,7 +210,7 @@ export default function JobDetailPage() {
   return (
     <div className="shell pb-16">
       {/* Sticky top bar */}
-      <div className="sticky top-14 md:top-16 z-20 -mx-5 px-5 md:-mx-10 md:px-10 py-3 border-b border-slate-200 bg-white flex items-center justify-between">
+      <div className="sticky top-14 md:top-16 z-20 -mx-5 px-5 md:-mx-10 md:px-10 py-3 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4 min-w-0">
           <Link
             href="/dashboard"

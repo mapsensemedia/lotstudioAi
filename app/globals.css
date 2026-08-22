@@ -144,6 +144,19 @@ h1 { line-height: 1.15; }
     }
   }
 
+  /* Camera framing box — always 3:2, and never taller than the space left
+     between the header and the controls, so the guide is never clipped. */
+  .camera-frame {
+    aspect-ratio: 3 / 2;
+    width: min(100%, (100vh - 210px) * 1.5);
+    max-width: 64rem;
+  }
+  @supports (height: 100dvh) {
+    .camera-frame {
+      width: min(100%, (100dvh - 210px) * 1.5);
+    }
+  }
+
   /* Cards ---------------------------------------------------- */
   .card {
     @apply bg-white border border-slate-200 shadow-card;

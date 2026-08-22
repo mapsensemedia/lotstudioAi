@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import JobCard, { type JobDTO } from '@/components/JobCard';
 import Modal from '@/components/Modal';
+import CameraCapture from '@/components/CameraCapture';
 import { useToast } from '@/components/Toast';
 
 const PRESETS = [
@@ -50,6 +51,7 @@ export default function DashboardPage() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -94,6 +96,10 @@ export default function DashboardPage() {
     const incoming = Array.from(list).filter((f) => f.type.startsWith('image/'));
     if (incoming.length === 0) return;
     setFiles((prev) => [...prev, ...incoming]);
+  }
+
+  function handleCapture(file: File) {
+    setFiles((prev) => [...prev, file]);
   }
 
   // Object URLs for instant thumbnail previews; revoked on unmount or removal.
@@ -306,7 +312,7 @@ export default function DashboardPage() {
             addFiles(e.dataTransfer.files);
           }}
           onClick={() => fileInputRef.current?.click()}
-          className={`mt-6 cursor-pointer border border-dashed p-12 text-center transition ${
+          className={`mt-6 cursor-pointer border border-dashed p-8 text-center transition md:p-12 ${
             dragOver
               ? 'border-indigo-700 bg-indigo-50'
               : 'border-slate-300 bg-slate-50 hover:border-slate-400 hover:bg-slate-100'
@@ -329,7 +335,7 @@ export default function DashboardPage() {
             </svg>
           </div>
           <p className="mt-5 text-sm font-medium text-slate-800">
-            Drag and drop images here, or click to browse
+            Drag and drop images here, or tap to browse
           </p>
           <p className="mt-2 text-xs text-slate-600">
             Showroom-ready backgrounds applied automatically.
@@ -345,8 +351,34 @@ export default function DashboardPage() {
           />
         </div>
 
+        <div className="mt-4 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={() => setCameraOpen(true)}
+            className="btn-secondary btn-sm"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="mr-2 h-4 w-4"
+              aria-hidden
+            >
+              <path d="M3 8h3l2-2h8l2 2h3v11H3z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            Take photo
+          </button>
+          <span className="text-xs text-slate-600">
+            Frame the vehicle inside the on-screen guide.
+          </span>
+        </div>
+
         {files.length > 0 && (
-          <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
             {files.map((f, i) => (
               <div
                 key={`${f.name}-${i}`}
@@ -381,7 +413,7 @@ export default function DashboardPage() {
 
         <div className="mt-4">
           <div className="eyebrow mb-3">Photo type — applied to every photo in this upload</div>
-          <div className="inline-flex flex-wrap border border-slate-300 bg-white text-sm">
+          <div className="snap-rail -mx-5 flex gap-0 overflow-x-auto px-5 sm:mx-0 sm:inline-flex sm:flex-wrap sm:px-0 border-slate-300 text-sm sm:border">
             {([
               { v: 'exterior', label: 'Exterior', sub: 'Replace background' },
               { v: 'interior', label: 'Interior', sub: 'Clean distractions only' },
@@ -394,10 +426,10 @@ export default function DashboardPage() {
                   key={opt.v}
                   type="button"
                   onClick={() => setShotType(opt.v)}
-                  className={`min-h-[48px] px-5 py-3 text-left transition ${
+                  className={`min-h-[48px] shrink-0 border border-slate-300 px-5 py-3 text-left transition sm:border-0 ${
                     active
                       ? 'bg-indigo-700 text-white'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      : 'bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
                   <div className="font-medium">{opt.label}</div>
@@ -420,14 +452,14 @@ export default function DashboardPage() {
           )}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-end gap-4">
+        <div className="mt-6 flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-end">
           {shotType === 'exterior' && (
             <label className="block">
               <span className="eyebrow mb-2">Studio background</span>
               <select
                 value={preset}
                 onChange={(e) => setPreset(e.target.value)}
-                className="field w-auto min-w-[14rem]"
+                className="field w-full sm:w-auto sm:min-w-[14rem]"
               >
                 {PRESETS.map((p) => (
                   <option key={p.value} value={p.value}>
@@ -440,7 +472,7 @@ export default function DashboardPage() {
           <button
             onClick={handleUpload}
             disabled={uploading || files.length === 0}
-            className="btn-primary btn-sm disabled:opacity-40"
+            className="btn-primary btn-sm w-full justify-center sm:w-auto disabled:opacity-40"
           >
             {uploading ? 'Uploading…' : `Upload ${files.length || ''}`.trim()}
           </button>
@@ -488,7 +520,7 @@ export default function DashboardPage() {
         </div>
 
         {selectMode && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="mt-6 flex flex-col items-start justify-between gap-3 border border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
             <div className="text-sm text-slate-700">
               <span className="font-semibold text-slate-900">{selectedIds.size}</span> selected
               <span className="text-slate-500"> of {filtered.length}</span>
@@ -573,10 +605,14 @@ export default function DashboardPage() {
         </div>
       </Modal>
 
+      {cameraOpen && (
+        <CameraCapture onCapture={handleCapture} onClose={() => setCameraOpen(false)} />
+      )}
+
       {/* Sticky export bar */}
       <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white shadow-[0_-4px_12px_-4px_rgba(15,23,42,0.08)]">
-        <div className="shell flex items-center justify-between gap-4 py-3">
-          <div className="text-sm text-slate-600">
+        <div className="shell flex flex-col items-stretch gap-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="text-center text-sm text-slate-600 sm:text-left">
             <span className="font-semibold text-slate-900">{stats.approved}</span> approved
             {jobs.length > 0 && (
               <span className="text-slate-500"> of {jobs.length}</span>
@@ -586,7 +622,7 @@ export default function DashboardPage() {
           <button
             onClick={handleExport}
             disabled={exporting || stats.approved === 0}
-            className="btn-primary btn-compact shrink-0 whitespace-nowrap disabled:opacity-40"
+            className="btn-primary btn-compact w-full shrink-0 justify-center whitespace-nowrap sm:w-auto disabled:opacity-40"
           >
             {exporting ? 'Preparing ZIP…' : 'Export approved as ZIP'}
           </button>
