@@ -54,6 +54,7 @@ export default function DashboardPage() {
   const [deleting, setDeleting] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
+  const [inventoryJobIds, setInventoryJobIds] = useState<string[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -543,7 +544,10 @@ export default function DashboardPage() {
                 Clear
               </button>
               <button
-                onClick={() => setInventoryOpen(true)}
+                onClick={() => {
+                  setInventoryJobIds([...selectedIds]);
+                  setInventoryOpen(true);
+                }}
                 disabled={selectedIds.size === 0}
                 className="btn-primary btn-sm disabled:opacity-40"
               >
@@ -617,7 +621,7 @@ export default function DashboardPage() {
       <InventoryPanel
         open={inventoryOpen}
         onClose={() => setInventoryOpen(false)}
-        jobIds={[...selectedIds]}
+        jobIds={inventoryJobIds}
       />
 
       {cameraOpen && (
@@ -634,13 +638,27 @@ export default function DashboardPage() {
             )}
             <span className="text-slate-500"> · ready to export</span>
           </div>
-          <button
-            onClick={handleExport}
-            disabled={exporting || stats.approved === 0}
-            className="btn-primary btn-compact w-full shrink-0 justify-center whitespace-nowrap sm:w-auto disabled:opacity-40"
-          >
-            {exporting ? 'Preparing ZIP…' : 'Export approved as ZIP'}
-          </button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+            <button
+              onClick={() => {
+                setInventoryJobIds(
+                  jobs.filter((j) => j.approved === 1 && j.status === 'done').map((j) => j.id),
+                );
+                setInventoryOpen(true);
+              }}
+              disabled={stats.approved === 0}
+              className="btn-secondary btn-compact w-full shrink-0 justify-center whitespace-nowrap sm:w-auto disabled:opacity-40"
+            >
+              Send approved to inventory
+            </button>
+            <button
+              onClick={handleExport}
+              disabled={exporting || stats.approved === 0}
+              className="btn-primary btn-compact w-full shrink-0 justify-center whitespace-nowrap sm:w-auto disabled:opacity-40"
+            >
+              {exporting ? 'Preparing ZIP…' : 'Export approved as ZIP'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
