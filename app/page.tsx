@@ -88,29 +88,24 @@ const UNTOUCHED = [
  * operated by MAP SENSE MEDIA CORP., which also builds LotStudio AI. That
  * affiliation is disclosed in the section itself — presenting these as
  * independent customer endorsements would be a misleading representation.
- *
- * Swap [NAME] for a real person at each rooftop before this goes live.
  */
 const TESTIMONIALS = [
   {
     company: 'Mainland Motors — Surrey & Abbotsford',
     quote:
       'Two rooftops, one look. Before this, our Surrey and Abbotsford listings never matched — different lots, different light, different weather. Now every car lands on the same backdrop no matter which store shot it.',
-    name: '[NAME]',
     role: 'Inventory Manager',
   },
   {
     company: 'EV Studio',
     quote:
       'Our cars are the product, so the lot behind them was never doing us any favours. We shoot where the car is parked and the backdrop gets handled after — and the plate frame comes back clean without anyone touching the car.',
-    name: '[NAME]',
     role: 'Operations Lead',
   },
   {
     company: 'Shift to Drive',
     quote:
       'We upload the whole batch, run through the grid, approve what works, and pull one ZIP. The part that sold us is that nothing about the car changes — same wheels, same badges, same plate.',
-    name: '[NAME]',
     role: 'General Manager',
   },
 ];
@@ -403,9 +398,8 @@ export default function HomePage() {
                     {t.quote}
                   </blockquote>
                   <figcaption className="mt-6 border-t border-slate-200 pt-4">
-                    <div className="text-sm font-semibold text-slate-900">{t.name}</div>
-                    <div className="mt-1 text-sm text-slate-600">{t.role}</div>
-                    <div className="eyebrow mt-3">{t.company}</div>
+                    <div className="text-sm font-semibold text-slate-900">{t.role}</div>
+                    <div className="eyebrow mt-2">{t.company}</div>
                   </figcaption>
                 </figure>
               ))}
