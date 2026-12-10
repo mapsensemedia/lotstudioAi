@@ -14,6 +14,7 @@ const PRESETS = [
   { value: 'ai_showroom', label: 'Luxury Showroom' },
   { value: 'ai_outdoor', label: 'Outdoor (Photoreal)' },
   { value: 'ai_luxury', label: 'Marble Luxury' },
+  { value: 'mainland_branded', label: 'Mainland Branded Studio' },
 ];
 
 const PRESET_LABELS: Record<string, string> = Object.fromEntries(

@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { BRAND_LOGO_PNG, type LogoBrand } from './brandLogos';
 
 export type Preset =
   | 'studio_white'
@@ -8,7 +9,8 @@ export type Preset =
   | 'neutral_white'
   | 'ai_showroom'
   | 'ai_outdoor'
-  | 'ai_luxury';
+  | 'ai_luxury'
+  | 'mainland_branded';
 
 const SCENE: Record<Preset, string> = {
   studio_white:
@@ -27,6 +29,23 @@ const SCENE: Record<Preset, string> = {
     'a photorealistic outdoor dealership lot with smooth asphalt and soft natural daylight',
   ai_luxury:
     'a photorealistic luxury dealership showroom with polished marble floor and warm accent spotlights',
+  mainland_branded:
+    'a photorealistic premium dealership photo studio built as real 3D architecture and seen from the exact camera position, height and angle of the original photo: ' +
+    'a seamless curved cyclorama wall in soft warm light grey, not white, sweeping smoothly into the floor with no corners or seams; ' +
+    'a band of slightly darker grey vertical fluted panelling along the upper wall with real depth and a fine shadow in each groove; ' +
+    'and a continuous recessed light cove where the wall meets the ceiling, giving soft, even, daylight-balanced light from above. ' +
+    'The floor is smooth polished pale grey concrete showing a faint, physically correct reflection of the vehicle and a tight dark contact shadow under each tyre. ' +
+    'Mounted on the wall directly behind the vehicle and above its roofline is the dealership emblem from the second attached image, built as a physical dimensional sign about 8 cm thick with satin painted faces, standing slightly off the wall with a soft shadow beneath and a faint warm halo behind. ' +
+    'Reproduce that emblem exactly as supplied, with the same shield shape and proportions, maroon red upper pieces and green lower pieces, and the M formed by the gap between them. ' +
+    'Show it once only, at about one eighth of the image height, in correct perspective for the wall and slightly softer in focus than the vehicle. ' +
+    'The emblem may be partly hidden behind the vehicle or cropped by the frame edge, but must never overlap, touch, reflect on or appear on the vehicle. ' +
+    'No other text, lettering, signage, logos, props, furniture, people or other vehicles anywhere in the scene',
+};
+
+// Presets whose scene references a brand emblem. For these the logo is sent to
+// the model as a second input image and two extra scene-matching rules apply.
+const PRESET_LOGO: Partial<Record<Preset, LogoBrand>> = {
+  mainland_branded: 'mainland_motors',
 };
 
 function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
@@ -43,6 +62,13 @@ function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
     : [
         '- Preserve license plate position and shape (text may be left blank or kept as-is, but do not relocate it)',
       ];
+  const brandedLines = PRESET_LOGO[preset]
+    ? [
+        '- The FIRST attached image is the vehicle photo to edit. The SECOND attached image is only a reference for the wall emblem; never place it on the vehicle',
+        "- Match the studio's light direction, softness and colour temperature to the light already on the vehicle. Do not relight the vehicle",
+        '- Keep the floor line and wall perspective consistent with the original camera height and angle',
+      ]
+    : [];
   return [
     'TASK: Clean and professionalize this vehicle listing photo.',
     '',
@@ -70,6 +96,7 @@ function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
     '',
     'ALLOWED CHANGES (background and environment ONLY):',
     `- Replace the background with ${SCENE[preset]}`,
+    ...brandedLines,
     '- Remove background distractions: other vehicles, people, poles, signs, dealership buildings, dirt, clutter, debris',
     '- Improve overall lighting consistency on the scene',
     '- Reduce harsh ambient shadows in the surroundings',
@@ -244,7 +271,15 @@ export async function editImageWithOpenAI(
   form.append('size', genSize);
   form.append('n', '1');
   form.append('quality', FIXED_QUALITY);
-  form.append('image', new Blob([pngBuf], { type: 'image/png' }), 'input.png');
+  const logoBrand = shotType === 'exterior' ? PRESET_LOGO[preset] : undefined;
+  if (logoBrand) {
+    // Multi-image edit: the vehicle photo first (the image being edited), then
+    // the brand emblem as a reference for the wall sign.
+    form.append('image[]', new Blob([pngBuf], { type: 'image/png' }), 'input.png');
+    form.append('image[]', new Blob([BRAND_LOGO_PNG[logoBrand]()], { type: 'image/png' }), 'logo.png');
+  } else {
+    form.append('image', new Blob([pngBuf], { type: 'image/png' }), 'input.png');
+  }
   void quality;
 
   const ac = new AbortController();

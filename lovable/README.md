@@ -75,7 +75,8 @@ if (error) {
 ## Options
 
 **Presets** (`preset`): `studio_white`, `studio_gray`, `showroom`, `outdoor`,
-`neutral_white`, `ai_showroom`, `ai_outdoor`, `ai_luxury`.
+`neutral_white`, `ai_showroom`, `ai_outdoor`, `ai_luxury`, `mainland_branded`
+(Mainland Motors branded studio; the logo is added by LotStudio, nothing extra to send).
 
 **Shot type** (`shot_type`):
 - `exterior` — replaces the background with the studio scene; output is 1536×1024.
