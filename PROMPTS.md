@@ -64,6 +64,12 @@ If you cannot reproduce the vehicle exactly, prefer leaving it untouched. The ba
 | `ai_showroom`    | a photorealistic professional car dealership showroom interior with polished concrete floor and soft overhead studio lighting |
 | `ai_outdoor`     | a photorealistic outdoor dealership lot with smooth asphalt and soft natural daylight |
 | `ai_luxury`      | a photorealistic luxury dealership showroom with polished marble floor and warm accent spotlights |
+| `mainland_branded` | a bright pearl-light-gray dealership photography studio, smooth matte gray wall, satin gray floor and diffused softbox lighting matching the original car |
+| `mainland_concrete` | a clean Scandinavian light concrete studio, discreet vertical recessed architectural wall panels, soft daylight from one side matched to the original car, and neutral matte concrete floor |
+| `mainland_graphite` | a premium graphite showroom with a charcoal matte wall, broad diffused overhead studio light, a slightly reflective dark-gray floor and subtle neutral halo lighting behind the sign |
+| `mainland_gallery` | a warm light-greige contemporary gallery with a wide curved architectural corner, subtle warm linear ceiling accent lighting and matte neutral floor; keep illumination at the car neutral |
+
+Mainland presets use the uploaded vehicle as image 1 and the bundled official emblem as image 2 (multipart `image[]`). Add one exact dimensional shield with the raised words **MAINLAND MOTORS** below it, matched to wall contrast. Preserve the car, angle, floor perspective and original lighting. These options apply only to exterior shots; all existing default and single-image behavior remains unchanged.
 
 ---
 
