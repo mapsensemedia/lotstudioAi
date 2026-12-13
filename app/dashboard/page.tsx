@@ -16,6 +16,8 @@ const PRESETS = [
   { value: 'ai_outdoor', label: 'Outdoor (Photoreal)' },
   { value: 'ai_luxury', label: 'Marble Luxury' },
   { value: 'mainland_branded', label: 'Mainland Branded Studio' },
+  { value: 'mainland_daylight', label: 'Mainland Daylight Showroom' },
+  { value: 'mainland_arch', label: 'Mainland Warm Arch' },
 ];
 
 type Filter = 'all' | 'approved' | 'rejected' | 'failed';

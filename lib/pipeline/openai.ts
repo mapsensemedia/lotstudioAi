@@ -10,7 +10,9 @@ export type Preset =
   | 'ai_showroom'
   | 'ai_outdoor'
   | 'ai_luxury'
-  | 'mainland_branded';
+  | 'mainland_branded'
+  | 'mainland_daylight'
+  | 'mainland_arch';
 
 const SCENE: Record<Preset, string> = {
   studio_white:
@@ -40,12 +42,89 @@ const SCENE: Record<Preset, string> = {
     'Show it once only, at about one eighth of the image height, in correct perspective for the wall and slightly softer in focus than the vehicle. ' +
     'The emblem may be partly hidden behind the vehicle or cropped by the frame edge, but must never overlap, touch, reflect on or appear on the vehicle. ' +
     'No other text, lettering, signage, logos, props, furniture, people or other vehicles anywhere in the scene',
+  mainland_daylight:
+    'the sunlit architectural showroom with the Mainland Motors wall sign that is defined under SCENE SPECIFICATION below',
+  mainland_arch:
+    'the warm plaster studio with a glowing light arch and the Mainland Motors wall sign that is defined under SCENE SPECIFICATION below',
 };
 
-// Presets whose scene references a brand emblem. For these the logo is sent to
-// the model as a second input image and two extra scene-matching rules apply.
+// Presets whose scene references a brand emblem or wall sign. For these the
+// reference is sent to the model as a second input image.
 const PRESET_LOGO: Partial<Record<Preset, LogoBrand>> = {
   mainland_branded: 'mainland_motors',
+  mainland_daylight: 'mainland_motors_sign',
+  mainland_arch: 'mainland_motors_sign',
+};
+
+// ---------------------------------------------------------------------------
+// Detailed scene specifications
+//
+// One sentence is enough for a plain studio. An architectural scene with a wall
+// sign needs every element pinned down, or the model builds a different room for
+// each photo of the same car. Presets listed in SCENE_SPEC therefore get their
+// own labelled SCENE SPECIFICATION section (camera, architecture, light, floor,
+// sign, finish) instead of a single sentence.
+//
+// The layout follows OpenAI's image prompting guidance: labelled sections in the
+// order scene, subject, details, constraints; every input image identified by
+// number and purpose; required wording quoted, spelled out and limited to
+// "exactly once"; "real photograph" with named materials, light and colour
+// temperature rather than mood words; photorealistic contact shadows.
+// ---------------------------------------------------------------------------
+
+const MAINLAND_SIGN_TEXT = 'MAINLAND MOTORS';
+
+const SPEC_CAMERA =
+  "- Camera: keep the original photo's camera exactly: same position, height, tilt and lens. Draw the room in that same eye-level perspective, with verticals that agree with the vehicle, so the floor plane runs under the tyres and the wall-to-floor line sits where a wall about 6 metres behind the vehicle would appear from that camera.";
+
+// Lot photos are usually 4:3 and the output is 3:2, so something has to give.
+// Losing empty foreground keeps the wall above the roof free for the sign.
+const SPEC_FRAMING =
+  '- Framing: keep the whole vehicle at the size and position it has in image 1, and never crop any part of the vehicle that image 1 shows. Where the output frame is wider than image 1 and something has to be trimmed, trim empty floor in front of the vehicle rather than the wall above its roof, so the wall space for the sign is kept.';
+
+// `shadow` says where the sign's own shadow falls, which depends on the scene's light.
+function specSign(shadow: string): string[] {
+  return [
+    `- Wall sign: the dealership sign shown in image 2: the shield emblem with the words "${MAINLAND_SIGN_TEXT}" in one line directly beneath it. Build it as real dimensional signage fixed to the back wall: the shield as one solid sign about 4 cm thick with satin painted faces, and each letter as a separate solid letter about 3 cm thick in satin dark charcoal (colour close to #2B2B2B), all pin-mounted about 2 cm off the wall so that ${shadow}. Light it with the same light as the wall around it.`,
+    `- Sign accuracy: copy the emblem and the lettering exactly from image 2: the same shield outline, the same maroon-red upper pieces, black M and green lower piece, the same bold geometric sans-serif capitals, the same letter spacing and the same size relationship between emblem and lettering. The lettering must read exactly "${MAINLAND_SIGN_TEXT}" (M-A-I-N-L-A-N-D, one space, M-O-T-O-R-S), correctly spelled. Do not redraw, restyle, recolour, simplify, outline or add anything to the emblem or the lettering. The sign appears exactly once.`,
+    "- Sign placement: flat on the back wall, horizontally centred above the vehicle's roofline, drawn in the wall's perspective, with clear wall all around it including a clear gap between the roofline and the bottom of the lettering. Size it to the clear wall available: about one third of the image width when there is room, smaller when there is less. The vehicle must never cover any part of the sign, and the sign must never be cut off by the edge of the image. If the clear wall above the vehicle is too small for the whole sign, move it to the largest clear area of the back wall beside the vehicle and make it smaller; if there is still no room for the whole sign, leave the sign out rather than show part of it.",
+  ];
+}
+
+const SPEC_FINISH =
+  '- Photographic finish: the result must read as one real photograph taken with the same camera as the vehicle photo, not a render. Give the room the same exposure, white balance, contrast, sharpness and fine sensor grain as the vehicle, and a deep depth of field with the back wall only very slightly softer than the vehicle. No haze, glow, bloom, lens flare, vignette, HDR look, colour grading or heavy retouching.';
+
+const SPEC_NOTHING_ELSE =
+  '- Nothing else: apart from the sign there is no text, lettering, signage, logo, poster, screen, plant, furniture, prop, person or other vehicle anywhere in the scene, and no light fitting other than what is specified above.';
+
+const SCENE_SPEC: Partial<Record<Preset, string[]>> = {
+  // Sunlit gallery: tall panelled micro-cement wall, window wall at one side,
+  // raking daylight. Daylight suits lot photos, which are shot outdoors.
+  mainland_daylight: [
+    SPEC_CAMERA,
+    SPEC_FRAMING,
+    '- Back wall: a tall wall, about 5 metres high and continuing above the top of the frame, in smooth light warm-grey micro-cement plaster (colour close to #D8D4CE) with a fine natural trowel texture and no gloss. It is divided into large full-height vertical panels of varying widths by thin recessed shadow-gap joints, and some panels stand a few centimetres proud of their neighbours as shallow full-height piers, so the wall has real depth and soft vertical shadow lines. No horizontal joints.',
+    '- Windows: at the left edge of the frame (use the right edge instead only if the vehicle is clearly lit from the right), a side wall of floor-to-ceiling glazing with slim matte-black mullions and one thin horizontal transom, seen at a steep angle so it fills no more than about one eighth of the image width. Through the glass: bright, softly overexposed daylight and out-of-focus green trees. No buildings, vehicles, people or text outside.',
+    '- Light: natural daylight from those windows is the only light source, daylight-balanced (about 5500 K). It rakes across the back wall as broad, soft-edged diagonal bands of sunlight alternating with the soft shadows of the window frames, brightest near the windows and fading away from them, and it lays long soft window-shaped patches of light across the floor. Its direction, softness and colour temperature must agree with the light already on the vehicle. The vehicle itself stands in bright open shade between the sun patches: do not add sun patches, shadow bands, highlights or reflections to the vehicle.',
+    '- Floor: polished pale grey concrete with a satin sheen, not a mirror, with subtle natural mottling and no tiles, lines, joints, drains or markings. It carries a faint, blurred, physically correct reflection of the vehicle and of the bright windows, a tight dark photorealistic contact shadow under each tyre, and a soft shadow under the body that falls away from the window side.',
+    ...specSign('each piece casts a short soft shadow on the wall, falling away from the window light'),
+    SPEC_FINISH,
+    SPEC_NOTHING_ELSE,
+  ],
+  // Warm plaster studio: one rounded portal recess outlined by a concealed
+  // warm LED line. The line is placed in image space (near the top and one side
+  // edge) so there is always clear wall for the sign above the roofline.
+  mainland_arch: [
+    SPEC_CAMERA,
+    SPEC_FRAMING,
+    '- Back wall: one seamless wall of smooth warm greige plaster (colour close to #D5CCBE), matte, with a very fine hand-trowelled texture, continuing above the top of the frame. No panel joints and no windows.',
+    '- Light arch: built into that wall is a single large shallow recess, a few centimetres deep, shaped like a wide portal with generously rounded upper corners, large enough that the vehicle and the sign sit well inside it. A concealed LED strip runs continuously around the inner edge of the recess and grazes the plaster, so the outline shows as one unbroken, even line of warm-white light (about 2800 K) with a soft glow that fades smoothly a short way onto the wall on both sides. In the image, the top run of the outline lies close to the top edge of the frame, one upright rises from the floor close to the left edge of the frame, a large-radius rounded corner joins them, and the outline continues out of frame on the right. No visible LED dots, no tube, no second line and no colour other than warm white. Keep the line continuous, smooth and geometrically clean, with clear plaster between it and the sign.',
+    '- Light: the room is lit by a large, soft, neutral-white source overhead and out of frame, whose direction, softness and colour temperature agree with the light already on the vehicle. The glowing outline is only an accent: it warms the plaster beside it and leaves a faint warm sheen on the floor at the foot of the wall, but it must not tint, relight or reflect on the vehicle.',
+    '- Floor: smooth warm-grey micro-cement (colour close to #A9A196) with a matte-satin finish, seamless, with no tiles, lines, joints, drains or markings. It carries only a faint, blurred reflection of the vehicle, a tight dark photorealistic contact shadow under each tyre, and a soft shadow under the body.',
+    ...specSign('each piece casts a short soft shadow on the wall directly below it'),
+    SPEC_FINISH,
+    SPEC_NOTHING_ELSE,
+  ],
 };
 
 function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
@@ -62,7 +141,24 @@ function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
     : [
         '- Preserve license plate position and shape (text may be left blank or kept as-is, but do not relocate it)',
       ];
-  const brandedLines = PRESET_LOGO[preset]
+  const sceneSpec = SCENE_SPEC[preset];
+  const hasReference = Boolean(PRESET_LOGO[preset]);
+  // Presets with a full scene specification name the input images up front and
+  // carry their own light and perspective rules, so the three generic branded
+  // lines below are only used by the one-sentence branded scene.
+  const inputLines =
+    sceneSpec && hasReference
+      ? [
+          'INPUT IMAGES:',
+          '- Image 1 is the vehicle photo to edit. The vehicle in it is the subject and must be preserved exactly as described below.',
+          '- Image 2 is only a reference for the wall sign. Nothing from image 2 may appear on, in front of or reflected in the vehicle, and its plain background is not part of the scene.',
+          '',
+        ]
+      : [];
+  const specLines = sceneSpec
+    ? ['', 'SCENE SPECIFICATION (build the new background exactly like this):', ...sceneSpec]
+    : [];
+  const brandedLines = hasReference && !sceneSpec
     ? [
         '- The FIRST attached image is the vehicle photo to edit. The SECOND attached image is only a reference for the wall emblem; never place it on the vehicle',
         "- Match the studio's light direction, softness and colour temperature to the light already on the vehicle. Do not relight the vehicle",
@@ -72,6 +168,7 @@ function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
   return [
     'TASK: Clean and professionalize this vehicle listing photo.',
     '',
+    ...inputLines,
     'ABSOLUTE RULE — VEHICLE IS IMMUTABLE:',
     'Treat the vehicle in the input image as a fixed, locked, untouchable object. Reproduce the vehicle pixel-accurately — same outline, same paint, same wheels, same badges, same lights, same trim, same windows, same mirrors, same panel gaps, same reflections that are already on it, same position in the frame, same scale, same camera angle.',
     'The vehicle in the output MUST be visually indistinguishable from the vehicle in the input.',
@@ -104,6 +201,7 @@ function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
     '- Slightly enhance sharpness and clarity (do not over-process)',
     '- Clean floor reflections naturally',
     '- Improve overall professionalism',
+    ...specLines,
     '',
     'STYLE:',
     'Photorealistic automotive dealership photography. Natural lighting. OEM-accurate appearance. High-end but realistic. Not CGI. Not stylized. Not over-edited.',
@@ -274,7 +372,7 @@ export async function editImageWithOpenAI(
   const logoBrand = shotType === 'exterior' ? PRESET_LOGO[preset] : undefined;
   if (logoBrand) {
     // Multi-image edit: the vehicle photo first (the image being edited), then
-    // the brand emblem as a reference for the wall sign.
+    // the brand emblem or sign lockup as a reference for the wall sign.
     form.append('image[]', new Blob([pngBuf], { type: 'image/png' }), 'input.png');
     form.append('image[]', new Blob([BRAND_LOGO_PNG[logoBrand]()], { type: 'image/png' }), 'logo.png');
   } else {

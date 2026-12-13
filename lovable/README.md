@@ -75,8 +75,11 @@ if (error) {
 ## Options
 
 **Presets** (`preset`): `studio_white`, `studio_gray`, `showroom`, `outdoor`,
-`neutral_white`, `ai_showroom`, `ai_outdoor`, `ai_luxury`, `mainland_branded`
-(Mainland Motors branded studio; the logo is added by LotStudio, nothing extra to send).
+`neutral_white`, `ai_showroom`, `ai_outdoor`, `ai_luxury`, and three Mainland Motors
+branded scenes: `mainland_branded` (grey studio, shield only), `mainland_daylight`
+(sunlit showroom, shield + MAINLAND MOTORS lettering) and `mainland_arch` (warm plaster
+studio with a glowing arch, shield + MAINLAND MOTORS lettering). The logo or sign is
+added by LotStudio; nothing extra to send.
 
 **Shot type** (`shot_type`):
 - `exterior` — replaces the background with the studio scene; output is 1536×1024.
