@@ -1,4 +1,6 @@
 import sharp from 'sharp';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 
 export type Preset =
   | 'studio_white'
@@ -8,7 +10,11 @@ export type Preset =
   | 'neutral_white'
   | 'ai_showroom'
   | 'ai_outdoor'
-  | 'ai_luxury';
+  | 'ai_luxury'
+  | 'mainland_branded'
+  | 'mainland_concrete'
+  | 'mainland_graphite'
+  | 'mainland_gallery';
 
 const SCENE: Record<Preset, string> = {
   studio_white:
@@ -27,7 +33,17 @@ const SCENE: Record<Preset, string> = {
     'a photorealistic outdoor dealership lot with smooth asphalt and soft natural daylight',
   ai_luxury:
     'a photorealistic luxury dealership showroom with polished marble floor and warm accent spotlights',
+  mainland_branded:
+    'a bright pearl-light-gray dealership photography studio, smooth matte gray wall, satin gray floor and diffused softbox lighting matching the original car',
+  mainland_concrete:
+    'a clean Scandinavian light concrete studio, discreet vertical recessed architectural wall panels, soft daylight from one side matched to the original car, and neutral matte concrete floor',
+  mainland_graphite:
+    'a premium graphite showroom with a charcoal matte wall, broad diffused overhead studio light, a slightly reflective dark-gray floor and subtle neutral halo lighting behind the sign',
+  mainland_gallery:
+    'a warm light-greige contemporary gallery with a wide curved architectural corner, subtle warm linear ceiling accent lighting and matte neutral floor; keep illumination at the car neutral',
 };
+
+const MAINLAND_PRESETS = new Set<Preset>(['mainland_branded', 'mainland_concrete', 'mainland_graphite', 'mainland_gallery']);
 
 function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
   // The number-plate holder / frame around the plate can carry a dealership's
@@ -70,7 +86,16 @@ function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
     '',
     'ALLOWED CHANGES (background and environment ONLY):',
     `- Replace the background with ${SCENE[preset]}`,
-    '- Remove background distractions: other vehicles, people, poles, signs, dealership buildings, dirt, clutter, debris',
+    ...(MAINLAND_PRESETS.has(preset) ? [
+      '- INPUT ORDER: Image 1 is the original car photo and the ONLY source of vehicle pixels. Image 2 is the official Mainland emblem reference; never copy its rectangular black canvas or use it as a scene.',
+      '- Mount one raised dimensional wall emblem behind the car, exactly matching the reference shield, red upper sections, black M and lime-green lower chevron. Preserve shape, proportions and colors. Do not substitute a generic shield.',
+      '- Directly beneath the emblem, install the exact uppercase words MAINLAND MOTORS as physically raised dimensional letters, dark graphite on pale walls and brushed silver on charcoal. Correct spelling and readable lettering are mandatory. No other signage, text or logos.',
+      '- Keep the emblem and lettering together, at a tasteful scale with enough clear wall space above the vehicle. If there is insufficient space, scale down or place to one side on the back wall; never cover or move the car.',
+      '- Match the studio light and floor-wall junction to the original camera perspective and existing vehicle highlights. Do not relight, recolor or retouch the vehicle.',
+    ] : []),
+    MAINLAND_PRESETS.has(preset)
+      ? '- Remove background distractions: other vehicles, people, poles, old signs, dealership buildings, dirt, clutter, debris. Keep the specified new wall sign.'
+      : '- Remove background distractions: other vehicles, people, poles, signs, dealership buildings, dirt, clutter, debris',
     '- Improve overall lighting consistency on the scene',
     '- Reduce harsh ambient shadows in the surroundings',
     '- Add a soft, realistic contact shadow directly under the vehicle to ground it in the new scene',
@@ -244,7 +269,13 @@ export async function editImageWithOpenAI(
   form.append('size', genSize);
   form.append('n', '1');
   form.append('quality', FIXED_QUALITY);
-  form.append('image', new Blob([pngBuf], { type: 'image/png' }), 'input.png');
+  if (shotType === 'exterior' && MAINLAND_PRESETS.has(preset)) {
+    const emblem = await readFile(path.join(process.cwd(), 'lib/pipeline/assets/mainland-emblem.png'));
+    form.append('image[]', new Blob([pngBuf], { type: 'image/png' }), 'input.png');
+    form.append('image[]', new Blob([emblem], { type: 'image/png' }), 'mainland-emblem.png');
+  } else {
+    form.append('image', new Blob([pngBuf], { type: 'image/png' }), 'input.png');
+  }
   void quality;
 
   const ac = new AbortController();

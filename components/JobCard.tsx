@@ -40,6 +40,10 @@ const PRESET_LABELS: Record<string, string> = {
   ai_showroom: 'Luxury Showroom',
   ai_outdoor: 'Outdoor (Photoreal)',
   ai_luxury: 'Marble Luxury',
+  mainland_branded: 'Mainland — Pearl Studio',
+  mainland_concrete: 'Mainland — Concrete Studio',
+  mainland_graphite: 'Mainland — Graphite Studio',
+  mainland_gallery: 'Mainland — Gallery Studio',
 };
 
 export default function JobCard({

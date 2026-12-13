@@ -75,7 +75,9 @@ if (error) {
 ## Options
 
 **Presets** (`preset`): `studio_white`, `studio_gray`, `showroom`, `outdoor`,
-`neutral_white`, `ai_showroom`, `ai_outdoor`, `ai_luxury`.
+`neutral_white`, `ai_showroom`, `ai_outdoor`, `ai_luxury`,
+`mainland_branded` (pearl), `mainland_concrete`, `mainland_graphite`, `mainland_gallery`.
+Mainland presets are explicit opt-in exterior options; the integration default remains `studio_white`.
 
 **Shot type** (`shot_type`):
 - `exterior` — replaces the background with the studio scene; output is 1536×1024.
