@@ -64,6 +64,9 @@ If you cannot reproduce the vehicle exactly, prefer leaving it untouched. The ba
 | `ai_showroom`    | a photorealistic professional car dealership showroom interior with polished concrete floor and soft overhead studio lighting |
 | `ai_outdoor`     | a photorealistic outdoor dealership lot with smooth asphalt and soft natural daylight |
 | `ai_luxury`      | a photorealistic luxury dealership showroom with polished marble floor and warm accent spotlights |
+| `mainland_branded` | a light grey 3D cyclorama studio with fluted upper wall panelling, a recessed light cove, polished pale concrete floor and the Mainland Motors emblem as a dimensional wall sign above the roofline (full text in `lib/pipeline/openai.ts`) |
+
+`mainland_branded` is a branded preset: the Mainland Motors logo (`lib/pipeline/brandLogos.ts`) is sent as a second input image, and three extra lines are added under ALLOWED CHANGES (first image is the vehicle / second is only the emblem reference, match the studio light to the light already on the vehicle, keep floor line and wall perspective consistent with the original camera). It is opt-in: callers must send `preset: "mainland_branded"`; the default stays `studio_white`.
 
 ---
 
