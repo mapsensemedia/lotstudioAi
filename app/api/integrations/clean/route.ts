@@ -27,6 +27,8 @@ const VALID_PRESETS = new Set<Preset>([
   'ai_outdoor',
   'ai_luxury',
   'mainland_branded',
+  'mainland_daylight',
+  'mainland_arch',
 ]);
 
 function timingSafeEqual(a: string, b: string): boolean {
