@@ -40,7 +40,7 @@ const SCENE: Record<Preset, string> = {
     'Mounted on the wall directly behind the vehicle and above its roofline is the dealership emblem from the second attached image, built as a physical dimensional sign about 8 cm thick with satin painted faces, standing slightly off the wall with a soft shadow beneath and a faint warm halo behind. ' +
     'Reproduce that emblem exactly as supplied, with the same shield shape and proportions, maroon red upper pieces and green lower pieces, and the M formed by the gap between them. ' +
     'Show it once only, at about one eighth of the image height, in correct perspective for the wall and slightly softer in focus than the vehicle. ' +
-    'The emblem may be partly hidden behind the vehicle or cropped by the frame edge, but must never overlap, touch, reflect on or appear on the vehicle. ' +
+    'Keep the entire emblem visible above the roof with clear wall on all sides. It must never overlap, touch, reflect on or appear on the vehicle. ' +
     'No other text, lettering, signage, logos, props, furniture, people or other vehicles anywhere in the scene',
   mainland_daylight:
     'the sunlit architectural showroom with the Mainland Motors wall sign that is defined under SCENE SPECIFICATION below',
@@ -77,17 +77,16 @@ const MAINLAND_SIGN_TEXT = 'MAINLAND MOTORS';
 const SPEC_CAMERA =
   "- Camera: keep the original photo's camera exactly: same position, height, tilt and lens. Draw the room in that same eye-level perspective, with verticals that agree with the vehicle, so the floor plane runs under the tyres and the wall-to-floor line sits where a wall about 6 metres behind the vehicle would appear from that camera.";
 
-// Lot photos are usually 4:3 and the output is 3:2, so something has to give.
-// Losing empty foreground keeps the wall above the roof free for the sign.
+// Mainland inventory cards and the dealer feed use a 4:3 frame.
 const SPEC_FRAMING =
-  '- Framing: keep the whole vehicle at the size and position it has in image 1, and never crop any part of the vehicle that image 1 shows. Where the output frame is wider than image 1 and something has to be trimmed, trim empty floor in front of the vehicle rather than the wall above its roof, so the wall space for the sign is kept.';
+  '- Framing: compose a full 4:3 landscape listing photo. Keep the entire visible vehicle centred horizontally, leaving at least 8% of the frame width clear on EACH side and 9% of the height as floor below the tyres. Keep the top third for the wall sign, with at least 10% of the image height as clear wall ABOVE the shield and a visible gap below the sign before the roof. If the input is tight, extend the background and fit the whole vehicle uniformly into that space. Never crop or stretch the vehicle, invent missing parts, clip or omit the sign, or add borders.';
 
 // `shadow` says where the sign's own shadow falls, which depends on the scene's light.
 function specSign(shadow: string): string[] {
   return [
     `- Wall sign: the dealership sign shown in image 2: the shield emblem with the words "${MAINLAND_SIGN_TEXT}" in one line directly beneath it. Build it as real dimensional signage fixed to the back wall: the shield as one solid sign about 4 cm thick with satin painted faces, and each letter as a separate solid letter about 3 cm thick in satin dark charcoal (colour close to #2B2B2B), all pin-mounted about 2 cm off the wall so that ${shadow}. Light it with the same light as the wall around it.`,
     `- Sign accuracy: copy the emblem and the lettering exactly from image 2: the same shield outline, the same maroon-red upper pieces, black M and green lower piece, the same bold geometric sans-serif capitals, the same letter spacing and the same size relationship between emblem and lettering. The lettering must read exactly "${MAINLAND_SIGN_TEXT}" (M-A-I-N-L-A-N-D, one space, M-O-T-O-R-S), correctly spelled. Do not redraw, restyle, recolour, simplify, outline or add anything to the emblem or the lettering. The sign appears exactly once.`,
-    "- Sign placement: flat on the back wall, horizontally centred above the vehicle's roofline, drawn in the wall's perspective, with clear wall all around it including a clear gap between the roofline and the bottom of the lettering. Size it to the clear wall available: about one third of the image width when there is room, smaller when there is less. The vehicle must never cover any part of the sign, and the sign must never be cut off by the edge of the image. If the clear wall above the vehicle is too small for the whole sign, move it to the largest clear area of the back wall beside the vehicle and make it smaller; if there is still no room for the whole sign, leave the sign out rather than show part of it.",
+    '- Sign placement: mount the complete shield and lettering together on the back wall, centred above the roofline in the wall’s perspective. Aim for 29–32% of the frame width. Reduce the entire sign proportionally if needed to fit within the framing margins. Keep every edge of the shield and every letter visible, clear of the vehicle.',
   ];
 }
 
@@ -163,6 +162,7 @@ function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
         '- The FIRST attached image is the vehicle photo to edit. The SECOND attached image is only a reference for the wall emblem; never place it on the vehicle',
         "- Match the studio's light direction, softness and colour temperature to the light already on the vehicle. Do not relight the vehicle",
         '- Keep the floor line and wall perspective consistent with the original camera height and angle',
+        SPEC_FRAMING,
       ]
     : [];
   return [
@@ -170,7 +170,8 @@ function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
     '',
     ...inputLines,
     'ABSOLUTE RULE — VEHICLE IS IMMUTABLE:',
-    'Treat the vehicle in the input image as a fixed, locked, untouchable object. Reproduce the vehicle pixel-accurately — same outline, same paint, same wheels, same badges, same lights, same trim, same windows, same mirrors, same panel gaps, same reflections that are already on it, same position in the frame, same scale, same camera angle.',
+    'Treat the vehicle in the input image as a fixed, locked, untouchable object. Reproduce the vehicle pixel-accurately — same outline, same paint, same wheels, same badges, same lights, same trim, same windows, same mirrors, same panel gaps, same reflections that are already on it, ' +
+      (hasReference ? 'same camera angle.' : 'same position in the frame, same scale, same camera angle.'),
     'The vehicle in the output MUST be visually indistinguishable from the vehicle in the input.',
     '',
     'STRICT REQUIREMENTS:',
@@ -183,7 +184,9 @@ function buildPrompt(preset: Preset, neutralizePlate: boolean): string {
     '- Preserve window tint exactly',
     '- Preserve ride height and wheel position exactly',
     '- Do NOT redesign, restyle, or "improve" the vehicle in any way',
-    '- Do NOT change perspective, framing, or camera angle',
+    hasReference
+      ? '- Do NOT change perspective or camera angle. Only uniform scaling and translation of the whole vehicle together are allowed to leave the specified margins.'
+      : '- Do NOT change perspective, framing, or camera angle',
     '- Do NOT alter proportions',
     '- Do NOT add aftermarket modifications, spoilers, decals, or accessories',
     '- Do NOT hallucinate new reflections, highlights, or features on the body',
@@ -224,8 +227,9 @@ const OUTPUT_H = 1024;
 // All OpenAI calls forced to medium quality — this gave the sharpest, cleanest
 // output in testing. (High + "smooth/even" prompt wording softened the whole image.)
 const FIXED_QUALITY: Quality = 'medium';
-// Exterior background-replacement always renders landscape.
+// Default exterior and Magic Eraser size.
 const FIXED_GEN_SIZE = '1536x1024' as const;
+const MAINLAND_H = 1152; // 1536 × 1152 = 4:3
 // Hard cap so a hung upstream call can't leave a job stuck on "processing".
 const UPSTREAM_TIMEOUT_MS = 180_000;
 
@@ -358,10 +362,9 @@ export async function editImageWithOpenAI(
   // Interior/detail must preserve the input aspect — forcing landscape makes the
   // model invent missing area, which can hallucinate an exterior car. Exterior
   // background-replacement intentionally stays locked to landscape.
-  const genSize =
-    shotType === 'exterior'
-      ? FIXED_GEN_SIZE
-      : pickSize(width, height);
+  const logoBrand = shotType === 'exterior' ? PRESET_LOGO[preset] : undefined;
+  const genSize = shotType !== 'exterior' ? pickSize(width, height)
+    : logoBrand ? `${OUTPUT_W}x${MAINLAND_H}` : FIXED_GEN_SIZE;
 
   const form = new FormData();
   form.append('model', 'gpt-image-2');
@@ -369,7 +372,6 @@ export async function editImageWithOpenAI(
   form.append('size', genSize);
   form.append('n', '1');
   form.append('quality', FIXED_QUALITY);
-  const logoBrand = shotType === 'exterior' ? PRESET_LOGO[preset] : undefined;
   if (logoBrand) {
     // Multi-image edit: the vehicle photo first (the image being edited), then
     // the brand emblem or sign lockup as a reference for the wall sign.
@@ -410,6 +412,13 @@ export async function editImageWithOpenAI(
     outBuf = Buffer.from(await imgRes.arrayBuffer());
   } else {
     throw new Error('empty_response');
+  }
+  // Keep every edge of the Mainland render, even if the provider sends an
+  // unexpected aspect ratio. Native 4:3 needs no padding or centre crop.
+  if (logoBrand) {
+    return sharp(outBuf)
+      .resize(OUTPUT_W, MAINLAND_H, { fit: 'contain', background: '#d8d4ce' })
+      .png().toBuffer();
   }
   // Only exterior gets reframed to a fixed landscape size. Interior/detail keep
   // whatever the model returned at the requested aspect so we don't crop the subject.

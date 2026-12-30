@@ -82,7 +82,7 @@ studio with a glowing arch, shield + MAINLAND MOTORS lettering). The logo or sig
 added by LotStudio; nothing extra to send.
 
 **Shot type** (`shot_type`):
-- `exterior` — replaces the background with the studio scene; output is 1536×1024.
+- `exterior` — replaces the background with the studio scene; output is 1536×1152 (4:3) for the three Mainland presets, 1536×1024 otherwise.
 - `interior` / `detail` — cleans clutter/reflections but keeps the original framing.
 
 ## Notes & limits
